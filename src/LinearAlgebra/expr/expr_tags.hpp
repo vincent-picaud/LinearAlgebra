@@ -1,23 +1,11 @@
+// Expression tags
 //
-// Notations:
+// An expression is given to assign() in prefix notation, the first
+// argument being the destination:
 //
-// arg_0 = arg_1 op arg_2....
+//   assign(v0, _plus_, _product_, _product_, alpha, _transpose_, M, v1, _product_, beta, v2)
 //
-// arg_0      is ALWAYS the LHS
-// arg_i, i>0 belongs to the RHS, i denotes the rank of the first occurrence
-//
-// Example:
-//
-//            assign(M, v, transpose(_lhs_1_), _plus_, _rhs_);
-//
-//   is translated into
-//
-//             M = M + v.v^t
-//
-// CAVEAT: _product_ is not noted.
-//
-//         However, please note that special products like
-//         (_cwise_product_, _Kronecker_product_) are noted.
+// computes v0 = alpha transpose(M) v1 + beta v2.
 //
 #pragma once
 
@@ -76,29 +64,6 @@ namespace LinearAlgebra
   {
   };
   constexpr auto _inverse_ = _inverse_t_();
-
-  struct _assign_t_ final : Expr_Tags_Crtp<_assign_t_>
-  {
-  };
-  constexpr auto _assign_ = _assign_t_();
-
-  // [DOC]
-  //
-  // Tags used to notify argument
-  //
-  struct _lhs_t_ final : Expr_Tags_Crtp<_lhs_t_>
-  {
-  };
-  struct _rhs_1_t_ final : Expr_Tags_Crtp<_rhs_1_t_>
-  {
-  };
-  struct _rhs_2_t_ final : Expr_Tags_Crtp<_rhs_2_t_>
-  {
-  };
-
-  constexpr auto _lhs_   = _lhs_t_();
-  constexpr auto _rhs_1_ = _rhs_1_t_();
-  constexpr auto _rhs_2_ = _rhs_2_t_();
 
   // [END_Expr_Tags]
 
@@ -204,20 +169,13 @@ namespace LinearAlgebra
 
   //----------------------------------------------------------------
 
-  template <Matrix_Unary_Op_Enum OP>
-  constexpr auto
-  transconjugate(const _matrix_unary_op_t_<OP> op) noexcept
-  {
-    return conjugate(transpose(op));
-  }
-
   ///////////////////////////////////////////
   // _matrix_unary_op_t_ action on scalars //
   ///////////////////////////////////////////
   //
   // By example: if z is complex
   //
-  // z_bar = transform_scalar(_transconjugate_,z)
+  // z_bar = transform_scalar(_transConj_, z)
   //
   template <Matrix_Unary_Op_Enum OP, typename SCALAR>
   constexpr auto

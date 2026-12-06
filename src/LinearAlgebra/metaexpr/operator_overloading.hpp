@@ -108,29 +108,6 @@ namespace LinearAlgebra
     return {arg_0, arg_1.impl()};
   }
 
-  // NEW
-  // template <typename A1_IMPL>
-  // std::enable_if_t<Is_Supported_MetaExpr_Argument_v<A1_IMPL>,
-  //                  Detail::MetaExpr_BinaryOp<Element_Type_t<A1_IMPL>,
-  //                                            _product_t_,
-  //                                            Scalar<Element_Type_t<A1_IMPL>>,
-  //                                            A1_IMPL>>
-  // operator*(const Element_Type_t<A1_IMPL>& arg_0, const Crtp<A1_IMPL>& arg_1)
-  // {
-  //   return {Scalar<Element_Type_t<A1_IMPL>>{arg_0}, arg_1.impl()};
-  // }
-  // template <typename USER_SCALAR, typename A1_IMPL>
-  // std::enable_if_t<
-  //     Is_Supported_MetaExpr_Argument_v<A1_IMPL>,
-  //     Detail::MetaExpr_BinaryOp<Common_Element_Type_t<Scalar<USER_SCALAR>, A1_IMPL>,
-  //                               _product_t_,
-  //                               Scalar<USER_SCALAR>,
-  //                               A1_IMPL>>
-  // operator*(const Scalar<USER_SCALAR>& arg_0, const Crtp<A1_IMPL>& arg_1)
-  // {
-  //   return {arg_0, arg_1.impl()};
-  // }
-
   //----------------------------------------------------------------
   // std::complex
   //----------------------------------------------------------------

@@ -1051,36 +1051,45 @@ implement some generic routines.
 
 ** Expression Template 
 
-Only a reduced number of expressions are supported (TODO: list
-them!). 
+An expression is computed without temporary only if it is one of
+the forms below, called /master forms/. Each one is mapped to Blas
+when possible, otherwise to a generic implementation:
 
-By example you can write
-#+begin_src cpp :eval never
-V=2*transpose(M)*U+2*V
- #+end_src
-as this expression can be directly mapped to a Blas subroutine.
+| Master form                                  | Header                   |
+|----------------------------------------------+--------------------------|
+| =X = alpha=                                  | =expr/X_eq_alpha_*.hpp=  |
+| =X0 = X1=                                    | =expr/copy.hpp=          |
+| =X0 = alpha X1=                              | =expr/X_eq_aX.hpp=        |
+| =X0 = -X1=                                   | =expr/X_eq_neg_X.hpp=     |
+| =X0 = alpha X1 + X2=                         | =expr/X0_eq_aX1_X2.hpp=   |
+| =v0 = alpha op(M) v1=                        | =expr/v_eq_aMv.hpp=       |
+| =v0 = alpha op(M) v1 + beta v2=              | =expr/v_eq_aMv_bv.hpp=    |
+| =v0 = alpha op(M)^-1 v1=                     | =expr/v_eq_a_inv_Mv.hpp=  |
+| =M0 = alpha op(M1) op(M2) + beta M3=         | =expr/M_eq_aMM_bM.hpp=    |
 
-However, you cannot write, in full generality, things like:
+where =op= is =identity=, =transpose=, =conjugate= or =transConj=.
+
+Any other way of writing these expressions is reduced to its master
+form (see [[file:src/LinearAlgebra/expr/canonical_form.hpp][expr/canonical_form.hpp]]), for instance:
 #+begin_src cpp :eval never
-V=2*transpose(M)*M**M*U+2*V
+V = 2 * transpose(M) * U + 3 * V;
+V = 3 * V + transpose(M) * U;
 #+end_src
 
-Please note that, all in all, this constraint has some positive side
-effects as it reduces the "chance" of introducing hidden temporary
-creations.
-
-Also note that beside Expression Template you can call available
-expressions using reverse polish notation, by example
-
+An expression that has no master form does not compile ("Unknown
+Pattern"), for instance:
 #+begin_src cpp :eval never
-V = 2 * transpose(M) * U + 3 * V
+V = 2 * transpose(M) * M * U + 2 * V;  // two matrix products
 #+end_src
+This avoids hidden temporaries: write the intermediate vector
+yourself.
 
-can be computed by calling:
+Beside Expression Template, a master form can be called directly with
+=assign()=, the expression being given in prefix notation:
 #+begin_src cpp :eval never
-assign(V, _plus_, _product_, _product_, 2, _transpose_, M, U, _product_, 3, _lhs_);
+// V = 2 * transpose(M) * U + 3 * V
+assign(V, _plus_, _product_, _product_, Scalar<double>(2), _transpose_, M, U, _product_, Scalar<double>(3), V);
 #+end_src
-
 
 ** Tiny objects & intrinsics
 

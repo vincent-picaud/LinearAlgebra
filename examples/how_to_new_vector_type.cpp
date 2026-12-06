@@ -146,10 +146,6 @@ namespace LinearAlgebra
   // If no generic =fill()=, =transform()=, ...  functions are
   // provided... you must specialize each assign functions
   //
-  // CAVEAT: as both branches X2 or _lhs_ are tested in a dynamic way,
-  // one must provide a *compilable* implementations for both versions
-  // (otherwise you have a compile time error)
-  //
   template <typename ALPHA_IMPL, typename X0_IMPL, typename X1_IMPL, typename X2_IMPL>
   void
   assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
@@ -163,22 +159,6 @@ namespace LinearAlgebra
   {
     X0.data()[0] = alpha.value() * X1.data()[0] + X2.data()[0];
     X0.data()[1] = alpha.value() * X1.data()[1] + X2.data()[1];
-
-    DEBUG_SET_SELECTED(selected);
-  }
-  template <typename ALPHA_IMPL, typename X0_IMPL, typename X1_IMPL>
-  void
-  assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
-         Minimal_Vector<X0_IMPL>& X0,
-         const _plus_t_,
-         const _product_t_,
-         const Scalar_Crtp<ALPHA_IMPL>& alpha,
-         const Minimal_Vector<X1_IMPL>& X1,
-         const _lhs_t_)
-
-  {
-    X0.data()[0] = alpha.value() * X1.data()[0] + X0.data()[0];
-    X0.data()[1] = alpha.value() * X1.data()[1] + X0.data()[1];
 
     DEBUG_SET_SELECTED(selected);
   }

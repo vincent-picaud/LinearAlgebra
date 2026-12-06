@@ -13,7 +13,6 @@ test_array = [
   
   'X0_assign_alpha_X1_plus_X0',
 
-  'V0_assign_alpha_op_M_V1_plus_beta_V0',
 
   'V0_assign_alpha_op_M_VX_header',
 

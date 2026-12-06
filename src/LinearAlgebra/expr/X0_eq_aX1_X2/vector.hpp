@@ -32,36 +32,6 @@ namespace LinearAlgebra
     DEBUG_SET_SELECTED(selected);
   }
 
-//////////////////////////////////////////////////////////////////
-// Blas
-//////////////////////////////////////////////////////////////////
-// TODO missing axpy
-#if (HAS_BLAS)
-  // template <typename V0_IMPL, typename ALPHA_IMPL, typename V1_IMPL, typename V2_IMPL>
-  // auto
-  // assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
-  //        Vector_Crtp<V0_IMPL>& v0,
-  //        const _plus_t_,
-  //        const _product_t_,
-  //        const Scalar_Crtp<ALPHA_IMPL>& alpha,
-  //        const Vector_Crtp<V1_IMPL>& v1,
-  //        const Vector_Crtp<V2_IMPL>& v2)
-  //     -> std::enable_if_t<Always_True_v<decltype(assign(v0.impl(), v2.impl()))> and
-  //                         Always_True_v<decltype(Blas::scal(alpha.value(), v0.impl()))>>
-
-  // {
-  //   assert(dimension_predicate(v0.impl()) == dimension_predicate(v1.impl()));
-
-  //   if (not same_mathematical_object_p(v0, v1))
-  //   {
-  //     assign(v0.impl(), v1.impl());
-  //   }
-  //   Blas::scal(alpha.value(), v0.impl());
-
-  //   DEBUG_SET_SELECTED(selected);
-  // }
-#endif
-
   //////////////////////////////////////////////////////////////////
   // Static
   //////////////////////////////////////////////////////////////////

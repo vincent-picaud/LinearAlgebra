@@ -1,8 +1,7 @@
 // [[file:same_mathematical_object_p.org]]
 #pragma once
 
-#include "LinearAlgebra/dense/lhs.hpp"
-//#include "LinearAlgebra/utils/crtp.hpp"
+#include "LinearAlgebra/utils/crtp.hpp"
 
 namespace LinearAlgebra
 {
@@ -21,52 +20,6 @@ namespace LinearAlgebra
     {
       return &object_0.impl() == &object_1.impl();
     }
-
-    // ////////////////////////////////////////////////////////////////
-    // Specialization for LHS types
-    // ////////////////////////////////////////////////////////////////
-    //
-
-    // ================================================================
-    // Specialization for Vector
-    // ================================================================
-    //
-    template <typename IMPL>
-    constexpr bool
-    impl_same_mathematical_object_p(const Vector_Crtp<IMPL>& object_0,
-                                    const Vector_LHS<IMPL>& object_1) noexcept
-    {
-      return &object_0.impl() == &object_1.wrapped();
-    }
-
-    template <typename IMPL>
-    constexpr bool
-    impl_same_mathematical_object_p(const Vector_LHS<IMPL>& object_0,
-                                    const Vector_Crtp<IMPL>& object_1) noexcept
-    {
-      return &object_0.wrapped() == &object_1.impl();
-    }
-
-    // ================================================================
-    // Specialization for Matrix
-    // ================================================================
-    //
-    template <typename IMPL>
-    constexpr bool
-    impl_same_mathematical_object_p(const Matrix_Crtp<IMPL>& object_0,
-                                    const Matrix_LHS<IMPL>& object_1) noexcept
-    {
-      return &object_0.impl() == &object_1.wrapped();
-    }
-
-    template <typename IMPL>
-    constexpr bool
-    impl_same_mathematical_object_p(const Matrix_LHS<IMPL>& object_0,
-                                    const Matrix_Crtp<IMPL>& object_1) noexcept
-    {
-      return &object_0.wrapped() == &object_1.impl();
-    }
-
   }  // namespace Detail
 
   // [BEGIN_same_mathematical_object_p]

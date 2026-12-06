@@ -54,17 +54,6 @@ TEST(Syrk, Gemm)
 
   EXPECT_EQ(C_AAt(1, 1), 2 * AAt(1, 1) + 3);
 
-  // //================ with LHS
-
-  // C_AAt = 1;
-
-  // C_AAt = 2 * identity(A) * transpose(A) + 3 * lhs(C_AAt);
-
-  // EXPECT_EQ(C_AAt(0, 0), 2 * AAt(0, 0) + 3);
-  // EXPECT_EQ(C_AAt(1, 0), 2 * AAt(1, 0) + 3);
-
-  // EXPECT_EQ(C_AAt(1, 1), 2 * AAt(1, 1) + 3);
-
   //====
 
   Symmetric_Matrix<double> C_AtA(3, 3);

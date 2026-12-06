@@ -68,18 +68,6 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_trsv)
   EXPECT_EQ(V[3], 1);
 }
 
-//
-// For these functions, gemv, symv, etc... for the moment only
-//
-// assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, W);
-//
-// is implemented... the version with _lhs_ is not yet implemented
-//
-// assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, _lhs_);
-//
-// HOWEVER: I do not think one must implement it (as it does not
-//          happens in expression template)
-//
 TEST(expr_V0_assign_alpha_op_M_VX_header, blas_gemv)
 {
   Vector<double> V(4), W(4);

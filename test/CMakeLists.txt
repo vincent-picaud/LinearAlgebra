@@ -59,9 +59,9 @@ la_add_tests(utils
   lower_upper_bound)
 
 la_add_tests(dense
-  lhs
   vector
   matrix_storage_scheme
+  matrix_types
   matrix
   vector_crtp_size_utils
   vector_transform
@@ -88,7 +88,6 @@ la_add_tests(expr
   M0_assign_M1
   X_eq_aX
   X0_assign_alpha_X1_plus_X0
-  V0_assign_alpha_op_M_V1_plus_beta_V0
   V0_assign_alpha_op_M_VX_header
   M_eq_aMM_bM
   v_eq_aMv_bv

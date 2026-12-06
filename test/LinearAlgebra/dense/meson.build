@@ -1,8 +1,7 @@
 test_array = [
-  ['lhs_test','lhs_exe','lhs.cpp'],
-  
   ['vector_test','vector_exe','vector.cpp'],
   ['matrix_storage_scheme_test','matrix_storage_scheme_exe','matrix_storage_scheme.cpp'],
+  ['matrix_types_test','matrix_types_exe','matrix_types.cpp'],
   ['matrix_test','matrix_exe','matrix.cpp'],
 
   ['vector_crtp_size_utils_test','vector_crtp_size_utils_exe','vector_crtp_size_utils.cpp'],

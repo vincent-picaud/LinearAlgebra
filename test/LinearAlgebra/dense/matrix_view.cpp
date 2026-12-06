@@ -1,4 +1,6 @@
 #include "LinearAlgebra/dense/matrix_view.hpp"
+#include "LinearAlgebra/dense/matrix_fill.hpp"
+#include "LinearAlgebra/dense/matrix_scan.hpp"
 #include "LinearAlgebra/expr/matrix_expr.hpp"
 
 #include <gtest/gtest.h>
@@ -337,4 +339,96 @@ TEST(Matrix_View, from_matrix_to_view)
   EXPECT_EQ(M(1, 2), 1);
   EXPECT_TRUE((std::is_same_v<std::integral_constant<size_t, 2>, decltype(view.I_size())>));
   EXPECT_TRUE((std::is_same_v<std::integral_constant<size_t, 3>, decltype(view.J_size())>));
+}
+
+// Structured views of a full matrix: create_matrix_view_xxx(M) sees
+// the elements of M that its mask stores, with the structure of xxx
+//
+namespace
+{
+  using S = Matrix_Special_Structure_Enum;
+  using K = Matrix_Storage_Mask_Enum;
+
+  bool
+  is_stored(const K mask, const std::size_t i, const std::size_t j)
+  {
+    switch (mask)
+    {
+      case K::None:
+        return true;
+      case K::Lower:
+        return i >= j;
+      case K::Lower_Strict:
+        return i > j;
+      case K::Upper:
+        return i <= j;
+      case K::Upper_Strict:
+        return i < j;
+    }
+    return false;
+  }
+
+  // CREATE(M) gives the mutable view when M is mutable, the const
+  // view when M is const
+  template <S STRUCTURE, K MASK, typename CREATE>
+  void
+  check_structured_view(const CREATE& create)
+  {
+    Matrix<int> M(3, 3);
+    fill_indexed([](const std::size_t i, const std::size_t j) { return int(3 * i + j + 1); }, M);
+
+    // Const view: same elements, read only
+    const auto& const_M   = M;
+    auto const_view       = create(const_M);
+    using const_view_type = decltype(const_view);
+    static_assert(const_view_type::matrix_special_structure_type::value == STRUCTURE);
+    static_assert(const_view_type::matrix_storage_mask_type::value == MASK);
+    static_assert(std::is_same_v<const int&, decltype(const_view(0, 0))>);
+
+    // Mutable view: writes go to the stored elements of M only
+    auto view       = create(M);
+    using view_type = decltype(view);
+    static_assert(view_type::matrix_special_structure_type::value == STRUCTURE);
+    static_assert(view_type::matrix_storage_mask_type::value == MASK);
+    static_assert(std::is_same_v<int&, decltype(view(0, 0))>);
+
+    std::size_t count = 0;
+    scan_indexed(
+        [&](const std::size_t i, const std::size_t j, const int m)
+        {
+          EXPECT_TRUE(is_stored(MASK, i, j)) << "i = " << i << ", j = " << j;
+          EXPECT_EQ(m, M(i, j));
+          ++count;
+        },
+        const_view);
+    std::size_t expected = 0;
+    for (std::size_t i = 0; i < 3; ++i)
+      for (std::size_t j = 0; j < 3; ++j) expected += is_stored(MASK, i, j);
+    EXPECT_EQ(count, expected);
+
+    view = 0;
+    for (std::size_t i = 0; i < 3; ++i)
+      for (std::size_t j = 0; j < 3; ++j)
+        EXPECT_EQ(M(i, j), is_stored(MASK, i, j) ? 0 : int(3 * i + j + 1))
+            << "i = " << i << ", j = " << j;
+  }
+}  // namespace
+
+#define CREATE(NAME) [](auto& M) { return NAME(M); }
+
+TEST(Matrix_View, structured_views)
+{
+  check_structured_view<S::None, K::None>(CREATE(create_matrix_view_full));
+  check_structured_view<S::Triangular_Strict, K::Lower_Strict>(
+      CREATE(create_matrix_view_strict_lower_triangular));
+  check_structured_view<S::Triangular_Strict, K::Upper_Strict>(
+      CREATE(create_matrix_view_strict_upper_triangular));
+  check_structured_view<S::Triangular, K::Lower>(CREATE(create_matrix_view_lower_triangular));
+  check_structured_view<S::Triangular, K::Upper>(CREATE(create_matrix_view_upper_triangular));
+  check_structured_view<S::Unit_Triangular, K::Lower_Strict>(
+      CREATE(create_matrix_view_unit_lower_triangular));
+  check_structured_view<S::Unit_Triangular, K::Upper_Strict>(
+      CREATE(create_matrix_view_unit_upper_triangular));
+  check_structured_view<S::Symmetric, K::Lower>(CREATE(create_matrix_view_symmetric));
+  check_structured_view<S::Hermitian, K::Lower>(CREATE(create_matrix_view_Hermitian));
 }

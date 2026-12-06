@@ -1,3 +1,0 @@
-#+CALL: Setup()
-#+TITLE: External web links
-#+CALL: HomeUp()

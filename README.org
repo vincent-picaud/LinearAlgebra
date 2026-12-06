@@ -30,10 +30,16 @@
     - [[#similar][Similar]]
     - [[#copy][Copy]]
     - [[#lowerupper-bound][lower/upper bound]]
+- [[#design-notes][Design notes]]
+  - [[#no-run-time-simplification-of-scalars][No run-time simplification of scalars]]
+  - [[#views-are-defined-by-begin-and-end][Views are defined by begin and end]]
+  - [[#no-object-slicing][No object slicing]]
 - [[#roadmap][Roadmap]]
   - [[#generic-implementation-of-v--alpha-opm-1-v][Generic implementation of v = alpha op(M)^-1 v]]
   - [[#generic-implementation-of-m--alpha-opa-opb--beta-c][Generic implementation of M = alpha op(A) op(B) + beta C]]
   - [[#tiny-matrices-use-the-generic-matrix-vector-product][Tiny matrices: use the generic matrix-vector product]]
+  - [[#as_view][as_view()]]
+  - [[#rebind-for-views][rebind() for views]]
 - [[#faq][FAQ]]
   - [[#resizable-vectormatrix-][Resizable vector/matrix ?]]
   - [[#expression-template][Expression Template]]
@@ -76,6 +82,11 @@ the corresponding tests, examples and sandbox programs are skipped.
 meson setup build
 meson compile -C build
 meson test -C build
+#+end_src
+
+To check memory errors and leaks with [[https://valgrind.org/][Valgrind]]:
+#+begin_src sh :eval never
+meson test -C build --wrap='valgrind --leak-check=full --error-exitcode=1'
 #+end_src
 
 ** With CMake
@@ -966,6 +977,31 @@ upper_bound(const Dense_Vector_Crtp<IMPL>& X, const Element_Type_t<IMPL>& value)
 They can be used to create view, see [[id:907674bf-2cae-4a34-8061-b5039240e93b][View from lower/upper bounds]]
 
 
+* Design notes
+
+** No run-time simplification of scalars
+
+Never simplify =alpha * x= into =x= because =alpha == 1= at run
+time. With an automatic differentiation scalar type, the derivative
+of =alpha * x= with respect to =alpha= is =x=, but it would become 0
+after the simplification.
+
+Only scalars known at compile time are simplified: this is what the
+canonical form of the expressions does with =Unit_Scalar= (see
+[[file:src/LinearAlgebra/expr/canonical_form.hpp][expr/canonical_form.hpp]]).
+
+** Views are defined by begin and end
+
+A view is always defined by =[begin, end[=, never by =(begin, size)=:
+the view of =v= from 2 to 4 is ={v_2, v_3}=, not ={v_2, v_3, v_4, v_5}=.
+
+** No object slicing
+
+The Crtp interfaces (=Dense_Vector_Crtp=, =Dense_Matrix_Crtp=...)
+declare their constructors and assignment operators =protected=: an
+interface can be passed by reference, but never copied, which would
+slice the object.
+
 * Roadmap
 
 ** TODO Generic implementation of v = alpha op(M)^-1 v
@@ -990,6 +1026,17 @@ op(M) v (+ beta v)=. Other expressions (=X0_eq_aX1_X2=, =X_eq_aX=...)
 already skip Blas for static sizes (=Expr_Selector_Enum::Static=):
 do the same for the matrix-vector product, now that a Generic
 implementation exists.
+
+** TODO as_view()
+
+Add =as_view()=, similar to =as_generic_view()=.
+
+** TODO rebind() for views
+
+Views can be built empty (=Default_Vector_View()=,
+=Default_Matrix_View()=...): add a =rebind()= method to make them
+point to some data afterwards. Caveat: constness (a const view must
+not be rebound to non-const data, and conversely).
 
 * FAQ
 

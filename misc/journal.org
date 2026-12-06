@@ -1,3 +1,0 @@
-#+CALL: Setup()
-#+TITLE: Journal
-#+CALL: HomeUp()

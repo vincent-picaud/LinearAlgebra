@@ -8,3 +8,4 @@ subprojects/packagecache/
 /tmp/
 /.cache/
 subprojects/.wraplock
+/build-cmake/

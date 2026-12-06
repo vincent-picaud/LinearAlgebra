@@ -4,6 +4,11 @@
 
 * Table of content                                           :TOC_3:noexport:
 - [[#what-is-it][What is it?]]
+- [[#build][Build]]
+  - [[#dependencies][Dependencies]]
+  - [[#with-meson][With Meson]]
+  - [[#with-cmake][With CMake]]
+  - [[#using-linearalgebra-from-another-cmake-project][Using LinearAlgebra from another CMake project]]
 - [[#examples][Examples]]
   - [[#vector-construction][Vector construction]]
     - [[#some-extra-constructors][Some extra "constructors"]]
@@ -40,6 +45,77 @@ The goals are:
 - a good compromise between performance and library complexity
 - shorter compilation time than libs like [[https://gitlab.com/libeigen/eigen][Eigen]] or [[https://bitbucket.org/blaze-lib/blaze/src/master/][Blaze]].
 - a concise wrapping of libraries like [[https://github.com/xianyi/OpenBLAS][Blas]], [[https://github.com/flame/blis][Blis]], Lapacke, etc.
+
+* Build
+
+The library can be built either with [[https://mesonbuild.com/][Meson]] or with [[https://cmake.org/][CMake]]. Both
+build systems are kept in sync and build the same targets.
+
+** Dependencies
+
+- a C++17 compiler,
+- optional: a CBLAS library (=cblas.h= + =libblas=, Debian package
+  =libblas-dev=, or OpenBLAS...). Only the standard CBLAS interface is
+  used,
+- optional: LAPACKE (=lapacke.h= + =liblapacke=, Debian package
+  =liblapacke-dev=),
+- optional: Doxygen (and Graphviz =dot=) for the documentation.
+
+The tests use [[https://github.com/google/googletest][googletest]] 1.18.0, downloaded at configuration time
+(Meson wrap or CMake =FetchContent=).
+
+If CBLAS or LAPACKE is not found, the library is built without it and
+the corresponding tests, examples and sandbox programs are skipped.
+
+** With Meson
+
+#+begin_src sh :eval never
+meson setup build
+meson compile -C build
+meson test -C build
+#+end_src
+
+** With CMake
+
+#+begin_src sh :eval never
+cmake -S . -B build-cmake -G Ninja
+cmake --build build-cmake
+ctest --test-dir build-cmake
+#+end_src
+
+Notes:
+- the default build type is =Debug=, as with Meson. The tests also
+  check which implementation (Blas, generic...) is selected, but this
+  check is only done when =NDEBUG= is not defined,
+- the library is static by default; use =-DBUILD_SHARED_LIBS=ON= for a
+  shared one,
+- options (=ON= by default when LinearAlgebra is the top-level
+  project): =LINEARALGEBRA_BUILD_TESTS=,
+  =LINEARALGEBRA_BUILD_EXAMPLES= (examples and sandbox) and
+  =LINEARALGEBRA_BUILD_DOC= (=doc= target),
+- ctest test names are =<directory>/<name>=, for instance
+  =expr/v_eq_aMv_bv=,
+- documentation: =cmake --build build-cmake --target doc=, the result
+  is in =build-cmake/docs/docs/index.html=.
+
+** Using LinearAlgebra from another CMake project
+
+Install it:
+
+#+begin_src sh :eval never
+cmake --install build-cmake --prefix <prefix>
+#+end_src
+
+then, in the =CMakeLists.txt= of your project:
+
+#+begin_example
+find_package(LinearAlgebra REQUIRED)
+target_link_libraries(my_target PRIVATE LinearAlgebra::LinearAlgebra)
+#+end_example
+
+(use =-DCMAKE_PREFIX_PATH=<prefix>= if =<prefix>= is not a standard
+location). The CBLAS and LAPACKE libraries found when LinearAlgebra
+was built are linked automatically.
 
 * Examples
 ** Vector construction

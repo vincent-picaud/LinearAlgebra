@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+
+# The blas/lapacke libraries are recorded by absolute path in
+# LinearAlgebraTargets.cmake: nothing else to find here.
+
+include("${CMAKE_CURRENT_LIST_DIR}/LinearAlgebraTargets.cmake")
+
+check_required_components(LinearAlgebra)

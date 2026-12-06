@@ -1,4 +1,3 @@
-// [[file:copy.org]]
 #pragma once
 
 #include "LinearAlgebra/dense/vmt_crtp.hpp"

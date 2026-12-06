@@ -1,4 +1,3 @@
-// file:matrix.org
 // TODO: for hermitian matrices, check that diagonal is real
 #pragma once
 

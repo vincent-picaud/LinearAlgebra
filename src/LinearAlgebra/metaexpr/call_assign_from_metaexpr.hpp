@@ -1,4 +1,3 @@
-// [[file:call_assign_from_metaexpr.org]]
 #pragma once
 
 #include "LinearAlgebra/dense/vmt_crtp_fwd.hpp"

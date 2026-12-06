@@ -1,4 +1,3 @@
-// file:assign_fallback.org
 #pragma once
 
 #include "LinearAlgebra/expr/canonical_form.hpp"

@@ -1,3 +1,10 @@
+// Assignment operators of vectors and matrices
+//
+// operator= is not inherited: each class of the hierarchy (Vector,
+// Vector_View...) must declare it again. VMT_ASSIGNMENT_OPERATOR(THIS_TYPE)
+// writes these declarations once for all. DELETE_VMT_ASSIGNMENT_OPERATOR
+// deletes them, for more readable error messages (const views).
+//
 #pragma once
 
 #ifdef VMT_ASSIGNMENT_OPERATOR

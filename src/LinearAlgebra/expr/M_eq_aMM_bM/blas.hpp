@@ -1,4 +1,3 @@
-// [[file:blas.org]]
 #if defined(HAS_BLAS)
 
 #pragma once

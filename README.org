@@ -31,6 +31,7 @@
     - [[#copy][Copy]]
     - [[#lowerupper-bound][lower/upper bound]]
 - [[#design-notes][Design notes]]
+  - [[#containers-crtp-and-policies][Containers: CRTP and policies]]
   - [[#no-run-time-simplification-of-scalars][No run-time simplification of scalars]]
   - [[#views-are-defined-by-begin-and-end][Views are defined by begin and end]]
   - [[#no-object-slicing][No object slicing]]
@@ -75,6 +76,9 @@ The tests use [[https://github.com/google/googletest][googletest]] 1.18.0, downl
 
 If CBLAS or LAPACKE is not found, the library is built without it and
 the corresponding tests, examples and sandbox programs are skipped.
+The macros =HAS_BLAS= and =HAS_LAPACK= (1 or 0, defined by the
+generated =blas_config.hpp= and =lapack_config.hpp=) tell which one
+is available.
 
 ** With Meson
 
@@ -978,6 +982,25 @@ They can be used to create view, see [[id:907674bf-2cae-4a34-8061-b5039240e93b][
 
 
 * Design notes
+
+** Containers: CRTP and policies
+
+Vectors and matrices are CRTP classes. Their behavior is defined by
+two policies, given by specializing =Crtp_Type_Traits=:
+- the storage scheme: sizes (dynamic =std::size_t= or static
+  =std::integral_constant=), increment or leading dimension, storage
+  mask (see [[file:src/LinearAlgebra/dense/vector_storage_scheme.hpp][dense/vector_storage_scheme.hpp]], [[file:src/LinearAlgebra/dense/matrix_storage_scheme.hpp][dense/matrix_storage_scheme.hpp]]),
+- the memory chunk: owned memory (=std::vector= or =std::array=) or
+  a pointer for views (see [[file:src/LinearAlgebra/dense/memory_chunk.hpp][dense/memory_chunk.hpp]]).
+
+The vector hierarchy (matrices follow the same scheme):
+#+begin_example
+Vector_Crtp
+└── Default_Vector_Crtp
+    ├── Default_Vector             : Vector<E>, Tiny_Vector<E, N>
+    ├── Default_Vector_View        : Vector_View<E>, Tiny_Vector_View<E, N>
+    └── Default_Vector_Const_View  : Vector_Const_View<E>, Tiny_Vector_Const_View<E, N>
+#+end_example
 
 ** No run-time simplification of scalars
 

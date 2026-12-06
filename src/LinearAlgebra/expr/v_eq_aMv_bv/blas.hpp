@@ -1,4 +1,3 @@
-// [[file:blas.org]]
 #pragma once
 
 #include "LinearAlgebra/blas/blas.hpp"

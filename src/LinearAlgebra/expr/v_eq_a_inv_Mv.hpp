@@ -1,4 +1,3 @@
-// [[file:v_eq_a_inv_Mv.org]]
 #pragma once
 
 #include "LinearAlgebra/dense/matrix_crtp_fwd.hpp"

@@ -1,4 +1,3 @@
-// [[file:same_mathematical_object_p.org]]
 #pragma once
 
 #include "LinearAlgebra/utils/crtp.hpp"

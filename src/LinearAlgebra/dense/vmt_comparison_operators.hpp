@@ -36,8 +36,8 @@ namespace LinearAlgebra
   }
 
   LINALG_CODE(==)
-  // CAVEAT: not LINALG_CODE(!=); see journal.org ID =
-  //         3bb0fbb6-b81f-406b-be4f-640a7f9a4089
+  // CAVEAT: not LINALG_CODE(!=), which would mean "all the elements
+  //         differ". v0 != v1 means "some elements differ": not (v0 == v1).
   template <typename IMPL_0, typename IMPL_1>
   bool
   operator!=(const VMT_Crtp<IMPL_0>& vmt_0, const VMT_Crtp<IMPL_1>& vmt_1)

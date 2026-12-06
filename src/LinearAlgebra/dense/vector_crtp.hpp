@@ -1,4 +1,3 @@
-// [[file:vector_crtp.org]]
 #pragma once
 
 #include <cstddef>

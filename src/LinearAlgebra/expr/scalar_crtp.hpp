@@ -1,4 +1,3 @@
-// file:scalar_crtp.org
 #pragma once
 
 #include "LinearAlgebra/utils/crtp.hpp"

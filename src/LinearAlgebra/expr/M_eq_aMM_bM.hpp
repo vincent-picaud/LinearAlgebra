@@ -40,7 +40,7 @@ namespace LinearAlgebra
   {
     // Here is the right place to check dimension once for all.
     //
-    assert(dimension_predicate(M0.impl()) = matrix_op(op1, dimension_predicate(M1.impl())) *
+    assert(dimension_predicate(M0.impl()) == matrix_op(op1, dimension_predicate(M1.impl())) *
                                                 matrix_op(op2, dimension_predicate(M2.impl())) +
                                             dimension_predicate(M3.impl()));
 
@@ -61,45 +61,8 @@ namespace LinearAlgebra
            M3.impl());
   }
 
-  // ////////////////////////////////////////////////////////////////
-
-  // [BEGIN_alias]
-  //
-  // \begin{equation*}
-  // M_0 = \alpha M_1 M_2 + \beta M_3
-  // \end{equation*}
-  //
-  template <typename M0_IMPL,
-            typename ALPHA_IMPL,
-            typename M1_IMPL,
-            typename M2_IMPL,
-            typename BETA_IMPL,
-            typename M3_IMPL>
-  void
-  assign(Matrix_Crtp<M0_IMPL>& M0,
-         const _plus_t_,
-         const _product_t_,
-         const _product_t_,
-         const Scalar_Crtp<ALPHA_IMPL>& alpha,
-         const Matrix_Crtp<M1_IMPL>& M1,
-         const Matrix_Crtp<M2_IMPL>& M2,
-         const _product_t_,
-         const Scalar_Crtp<BETA_IMPL>& beta,
-         const Matrix_Crtp<M3_IMPL>& M3)
-  // [END_alias]
-  {
-    assign(M0,
-           _plus_,
-           _product_,
-           _product_,
-           alpha,
-           _identity_,
-           M1,
-           _identity_,
-           M2,
-           _product_,
-           beta,
-           M3);
-  }
+  // Every other way of writing this expression (M1 * M2 + M3,
+  // beta * M3 - alpha * M1 * M2, ...) reaches the overload above through
+  // its canonical form: see canonical_form.hpp.
 
 }  // namespace LinearAlgebra

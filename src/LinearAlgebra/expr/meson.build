@@ -11,6 +11,7 @@ LinearAlgebra_headers += [
 
   # scalar_ref introduction
   'expr/scalar_crtp.hpp',     # required to make assign_fallback possible
+  'expr/canonical_form.hpp',  # canonical form of the expressions, used by the fallback
   'expr/assign_fallback.hpp', # fallback to shorten error messages
   'expr/expr.hpp',            # convenience header file
 

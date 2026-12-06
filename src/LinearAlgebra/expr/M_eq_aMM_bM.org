@@ -8,10 +8,10 @@
 # file:M_eq_aMM_bM.hpp::BEGIN_assign
 #+Call: Extract("M_eq_aMM_bM.hpp","assign")
 
-* Alias
+* Other forms
 
-# file:M_eq_aMM_bM.hpp::BEGIN_assign
-#+Call: Extract("M_eq_aMM_bM.hpp","alias")
+Every other way of writing this expression reaches the =assign=
+overload above through its canonical form: see =canonical_form.hpp=.
 
 * Unit test
 

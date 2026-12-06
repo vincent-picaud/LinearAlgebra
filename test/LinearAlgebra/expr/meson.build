@@ -25,7 +25,10 @@ test_array = [
   'v_eq_a_inv_Mv',
 
   'X_eq_neg_X',
-  'X0_eq_aX1_X2'
+  'X0_eq_aX1_X2',
+
+  # safety net: all the expression forms (aliases included)
+  'expression_forms'
 ]
 
 foreach test : test_array

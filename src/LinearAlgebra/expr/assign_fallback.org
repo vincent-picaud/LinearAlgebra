@@ -11,8 +11,15 @@
   :END:
 #+Index:Function!assign (fallback)
 
-Defines a default fallback when expression is not defined. These
-functions avoid to redefine such fallback for every new expression.
+Defines a default fallback when no =assign= overload matches the
+expression as written. The expression is then rewritten in its
+canonical form, and =assign= is called again: to support a new
+expression, it is enough to write its =assign= overload in canonical
+form. If the expression is already in canonical form, a
+=static_assert= reports an unknown pattern.
+
+  # file:canonical_form.hpp::BEGIN_canonical_form
+  #+Call: Extract("canonical_form.hpp","canonical_form")
 
   # file:assign_fallback.hpp::BEGIN_Fallback
   #+Call: Extract("assign_fallback.hpp","Fallback")

@@ -1,7 +1,10 @@
 build/
-subprojects/googletest-release-*
+subprojects/googletest-*
 subprojects/packagecache/
 *~
 /README.html
 /.clangd/
 
+/tmp/
+/.cache/
+subprojects/.wraplock

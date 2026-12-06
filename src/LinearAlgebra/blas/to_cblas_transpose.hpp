@@ -35,8 +35,11 @@ namespace LinearAlgebra
     template <>
     struct To_CBlas_Transpose<Matrix_Unary_Op_Enum::TransConj>
     {
-      static constexpr CBLAS_TRANSPOSE value = CblasConjNoTrans;
+      static constexpr CBLAS_TRANSPOSE value = CblasConjTrans;
     };
+    // Note: Matrix_Unary_Op_Enum::Conjugate is intentionally not
+    // specialized: CblasConjNoTrans is an OpenBLAS extension, not
+    // part of the standard CBLAS interface.
 
     //================================================================
     //

@@ -6,7 +6,7 @@
 #error
 #endif
 
-#include <ccomplex>
+#include <complex>
 #include <cstddef>
 
 // A (temporary) patch to see which routines are used
@@ -136,7 +136,10 @@ namespace LinearAlgebra::Blas
     BLAS_DEBUG_LOG;
 
     // dotc x^H.y <- hermitian inner prod.
-    return cblas_cdotc(n, x, incx, y, incy);
+    // (standard CBLAS: the _sub variant returns its result through a pointer)
+    std::complex<float> result;
+    cblas_cdotc_sub(n, x, incx, y, incy, &result);
+    return result;
   }
   static inline std::complex<double>
   dot(const std::size_t n,
@@ -148,7 +151,10 @@ namespace LinearAlgebra::Blas
     BLAS_DEBUG_LOG;
 
     // dotc x^H.y <- hermitian inner prod.
-    return cblas_zdotc(n, x, incx, y, incy);
+    // (standard CBLAS: the _sub variant returns its result through a pointer)
+    std::complex<double> result;
+    cblas_zdotc_sub(n, x, incx, y, incy, &result);
+    return result;
   }
 
   // Xcopy

@@ -37,6 +37,37 @@ TEST(v_eq_aMv_bv, blas_gemv)
   EXPECT_EQ(y[2], 2 * (x[0] + x[1]));
 }
 
+TEST(v_eq_aMv_bv, blas_gemv_transConj)
+{
+  using T = std::complex<double>;
+
+  Tiny_Matrix<T, 2, 3> M;
+  Vector<T> y(3);
+  Tiny_Vector<T, 2> x;
+
+  M(0, 0) = T(1, 1);
+  M(0, 1) = T(2, 0);
+  M(0, 2) = T(0, 0);
+  M(1, 0) = T(0, 0);
+  M(1, 1) = T(1, -2);
+  M(1, 2) = T(0, 3);
+
+  x[0] = T(1, 0);
+  x[1] = T(0, 1);
+
+  y = T(0, 0);
+
+  // y = 2.M^H.x + 0.y
+  DEBUG_RESET_SELECTED();
+  assign(
+      y, _plus_, _product_, _product_, Scalar<T>(2), _transConj_, M, x, _product_, Scalar<T>(0), y);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+
+  EXPECT_EQ(y[0], T(2, -2));
+  EXPECT_EQ(y[1], T(0, 2));
+  EXPECT_EQ(y[2], T(6, 0));
+}
+
 TEST(v_eq_aMv_bv, blas_symv)
 {
   using T = double;

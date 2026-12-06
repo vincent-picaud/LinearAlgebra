@@ -413,9 +413,8 @@ TEST(Expression_Forms, canonical_form_only)
 // op(alpha M) = op(alpha) op(M), with complex alpha
 //================================================================
 //
-// Note: there is no implementation of v0 = alpha conjugate(M) v1
-// (neither Blas nor Generic), hence conjugate(alpha * M) * v1 is not
-// tested alone.
+// Note: conjugate(alpha * M) * v1 alone is not in the standard CBLAS:
+// it is tested with the Generic implementation in v_eq_aMv_generic.cpp
 //
 TEST(Expression_Forms, canonical_form_complex)
 {

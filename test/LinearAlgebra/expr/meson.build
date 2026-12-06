@@ -28,7 +28,8 @@ test_array = [
   'X0_eq_aX1_X2',
 
   # safety net: all the expression forms (aliases included)
-  'expression_forms'
+  'expression_forms',
+  'v_eq_aMv_generic'
 ]
 
 foreach test : test_array

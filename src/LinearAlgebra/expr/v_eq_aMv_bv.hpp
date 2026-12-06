@@ -6,6 +6,7 @@
 #include "LinearAlgebra/expr/expr.hpp"
 
 #include "LinearAlgebra/expr/v_eq_aMv_bv/blas.hpp"
+#include "LinearAlgebra/expr/v_eq_aMv_bv/generic.hpp"
 
 namespace LinearAlgebra
 {

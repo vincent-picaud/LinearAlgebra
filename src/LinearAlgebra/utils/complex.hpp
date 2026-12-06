@@ -12,7 +12,7 @@
 
 #include "LinearAlgebra/utils/type_identity.hpp"
 
-#include <ccomplex>
+#include <complex>
 #include <type_traits>
 
 namespace LinearAlgebra

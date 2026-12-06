@@ -8,7 +8,7 @@
 
 #include "LinearAlgebra/blas/is_cblas_supported_scalar.hpp"
 
-#include <ccomplex>
+#include <complex>
 #include <type_traits>
 
 namespace LinearAlgebra::Lapack

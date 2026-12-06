@@ -4,10 +4,10 @@ subdir('LinearAlgebra/expr')
 subdir('LinearAlgebra/metaexpr')
 subdir('LinearAlgebra/scalar_functions')
 
-if blas_lib.found()
+if has_blas
   subdir('LinearAlgebra/blas')
-endif 
+endif
 
-if lapack_lib.found()
+if has_lapack
   subdir('LinearAlgebra/lapack')
 endif

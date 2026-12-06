@@ -1,6 +1,6 @@
 #include "LinearAlgebra/vector.hpp"
 
-#include <ccomplex>
+#include <complex>
 #include <iostream>
 
 using namespace LinearAlgebra;

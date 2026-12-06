@@ -45,6 +45,10 @@ blas_include = '#include <cblas.h>'
 # CAVEAT: important: use ''' and not simply ' as we want to take into
 #         account end line jumps
 #
+# has_blas is used by test/ to skip the targets that need cblas
+#
+has_blas = false
+
 if cpp.links(blas_include+'''
    int main() 
    {
@@ -53,6 +57,7 @@ if cpp.links(blas_include+'''
      return 0;
    }''', dependencies: blas_lib, name: 'CBLAS')
 
+  has_blas = true
   blas_config.set('HAS_BLAS','true')
   blas_config.set('BLAS_INCLUDE',blas_include)
 endif

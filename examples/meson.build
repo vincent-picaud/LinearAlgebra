@@ -22,9 +22,11 @@ executable('conjugate_gradients',
 	   'conjugate_gradients.cpp',
 	   dependencies : [LinearAlgebra_dep])
 
-executable('lapack_potrf',
-	   'lapack_potrf.cpp',
-	   dependencies : [LinearAlgebra_dep])
+if has_lapack
+  executable('lapack_potrf',
+	     'lapack_potrf.cpp',
+	     dependencies : [LinearAlgebra_dep])
+endif
 
 executable('lb_ub',
 	   'lb_ub.cpp',

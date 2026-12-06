@@ -7,7 +7,7 @@
 #include "LinearAlgebra/expr/expr_selector.hpp"
 #include "LinearAlgebra/utils/always.hpp"
 
-#include <ccomplex>
+#include <complex>
 #include <cmath>
 
 namespace LinearAlgebra

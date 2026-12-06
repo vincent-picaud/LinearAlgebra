@@ -8,12 +8,12 @@
 
 #include "LinearAlgebra/lapack/lapack_enum.hpp"
 
-#include <ccomplex>
+#include <complex>
 #include <cstddef>
 
 // A (temporary) patch to see which routines are used
-// (comment me out in production)
-#define LAPACK_DEBUG
+// (uncomment me to debug)
+// #define LAPACK_DEBUG
 
 #ifdef LAPACK_DEBUG
 #include <iostream>  // For debug

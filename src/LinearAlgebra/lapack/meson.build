@@ -40,6 +40,11 @@ lapack_include = '#include <lapacke.h>'
 #CAVEAT : important : use ''' and not simply ' as we want to take into
 #account end line jumps
 #
+#has_lapack is used by test/, examples/ and sandbox/ to skip the
+#targets that need lapacke
+#
+has_lapack = false
+
 if cpp.links(lapack_include+'''
    int main() 
    {
@@ -48,11 +53,12 @@ if cpp.links(lapack_include+'''
   return 0;
    }''', dependencies: lapack_lib, name: 'LAPACK') # note: name is used for printed message
 
+  has_lapack = true
   lapack_config.set('HAS_LAPACK','true')
   lapack_config.set('LAPACK_INCLUDE',lapack_include)
   lapack_config.set('LAPACK_COMPLEX','''
 #define LAPACK_COMPLEX_CUSTOM
-#include <ccomplex>
+#include <complex>
 #define lapack_complex_float std::complex<float>
 #define lapack_complex_double std::complex<double>
    	''')

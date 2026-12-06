@@ -8,7 +8,7 @@
 #error
 #endif
 
-#include <ccomplex>
+#include <complex>
 #include <type_traits>
 
 namespace LinearAlgebra::Blas

@@ -50,7 +50,8 @@ namespace LinearAlgebra
   //
   template <typename T>
   auto
-  norm_inf(const T& alpha) -> std::enable_if_t<std::is_arithmetic_v<T>, decltype(std::abs(alpha))>
+  norm_inf(const T& alpha) -> decltype(std::abs(alpha))
+    requires(std::is_arithmetic_v<T>)
   {
     return std::abs(alpha);
   }

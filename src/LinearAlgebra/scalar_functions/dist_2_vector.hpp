@@ -67,10 +67,8 @@ namespace LinearAlgebra
   dist_2(const Expr_Selector<Expr_Selector_Enum::Static>,  //
          const Dense_Vector_Crtp<V0_IMPL>& V0,             //
          const Dense_Vector_Crtp<V1_IMPL>& V1              //
-         )
-      -> std::enable_if_t<
-          Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL>,
-          decltype(dist_2(Expr_Selector<Expr_Selector_Enum::Generic>(), V0.impl(), V1.impl()))>
+         ) -> decltype(dist_2(Expr_Selector<Expr_Selector_Enum::Generic>(), V0.impl(), V1.impl()))
+    requires(Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL>)
 
   {
     DEBUG_SET_SELECTED(Expr_Selector_Enum::Static);
@@ -83,10 +81,10 @@ namespace LinearAlgebra
   squared_dist_2(const Expr_Selector<Expr_Selector_Enum::Static>,  //
                  const Dense_Vector_Crtp<V0_IMPL>& V0,             //
                  const Dense_Vector_Crtp<V1_IMPL>& V1              //
-                 )
-      -> std::enable_if_t<Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL>,
-                          decltype(squared_dist_2(
-                              Expr_Selector<Expr_Selector_Enum::Generic>(), V0.impl(), V1.impl()))>
+                 ) -> decltype(squared_dist_2(Expr_Selector<Expr_Selector_Enum::Generic>(),
+                                              V0.impl(),
+                                              V1.impl()))
+    requires(Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL>)
 
   {
     DEBUG_SET_SELECTED(Expr_Selector_Enum::Static);

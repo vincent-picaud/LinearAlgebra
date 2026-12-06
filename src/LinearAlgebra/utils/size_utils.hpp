@@ -20,17 +20,16 @@ namespace LinearAlgebra
   // static_assert(Has_Static_Capacity_v<Tiny_Vector<int,2>>);
   // #+END_SRC
   //
-  template <typename IMPL, typename ENABLE = void>
+  template <typename IMPL>
   struct Has_Static_Capacity : std::false_type
   {
   };
 
   template <typename IMPL>
-  struct Has_Static_Capacity<IMPL,
-                             std::enable_if_t<Is_Std_Integral_Constant_Of_Type_v<
-                                 std::size_t,
-                                 typename IMPL::storage_scheme_type::required_capacity_type>>>
-      : std::true_type
+    requires Is_Std_Integral_Constant_Of_Type_v<
+        std::size_t,
+        typename IMPL::storage_scheme_type::required_capacity_type>
+  struct Has_Static_Capacity<IMPL> : std::true_type
   {
   };
 
@@ -44,16 +43,14 @@ namespace LinearAlgebra
   // Used by LinearAlgebra/expr/ to switch between
   // "Generic" and "Static" subroutines
   //
-  template <typename IMPL, typename ENABLE = void>
+  template <typename IMPL>
   struct Has_Static_Size : std::false_type
   {
   };
 
   template <typename IMPL>
-  struct Has_Static_Size<
-      IMPL,
-      std::enable_if_t<Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::size_type>>>
-      : std::true_type
+    requires Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::size_type>
+  struct Has_Static_Size<IMPL> : std::true_type
   {
   };
 
@@ -74,16 +71,14 @@ namespace LinearAlgebra
   // Same as before, extension to Matrix with I_size_type, J_size_type
   //================================================================
 
-  template <typename IMPL, typename ENABLE = void>
+  template <typename IMPL>
   struct Has_Static_I_Size : std::false_type
   {
   };
 
   template <typename IMPL>
-  struct Has_Static_I_Size<
-      IMPL,
-      std::enable_if_t<Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::I_size_type>>>
-      : std::true_type
+    requires Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::I_size_type>
+  struct Has_Static_I_Size<IMPL> : std::true_type
   {
   };
 
@@ -103,16 +98,14 @@ namespace LinearAlgebra
 
   //================
 
-  template <typename IMPL, typename ENABLE = void>
+  template <typename IMPL>
   struct Has_Static_J_Size : std::false_type
   {
   };
 
   template <typename IMPL>
-  struct Has_Static_J_Size<
-      IMPL,
-      std::enable_if_t<Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::J_size_type>>>
-      : std::true_type
+    requires Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::J_size_type>
+  struct Has_Static_J_Size<IMPL> : std::true_type
   {
   };
 
@@ -164,13 +157,11 @@ namespace LinearAlgebra
   // Check that all sizes are equal
   //
   template <typename STATIC_DYNAMIC_SIZE, typename... STATIC_DYNAMIC_SIZE_TAIL>
-  constexpr auto
+    requires(Is_Std_Integral_Constant_Size_Or_Std_Size_v<STATIC_DYNAMIC_SIZE> and
+             (Is_Std_Integral_Constant_Size_Or_Std_Size_v<STATIC_DYNAMIC_SIZE_TAIL> and ...))
+  constexpr bool
   all_sizes_are_equal_p(const STATIC_DYNAMIC_SIZE size,
                         const STATIC_DYNAMIC_SIZE_TAIL... size_tail) noexcept
-      -> std::enable_if_t<
-          Is_Std_Integral_Constant_Size_Or_Std_Size_v<STATIC_DYNAMIC_SIZE> and
-              (Is_Std_Integral_Constant_Size_Or_Std_Size_v<STATIC_DYNAMIC_SIZE_TAIL> and ...),
-          bool>
   {
     (void)size;
 

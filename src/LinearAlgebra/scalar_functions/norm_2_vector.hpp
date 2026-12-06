@@ -89,9 +89,8 @@ namespace LinearAlgebra
   auto
   squared_norm_2(const Expr_Selector<Expr_Selector_Enum::Static>,  //
                  const Dense_Vector_Crtp<IMPL>& VMT)
-      -> std::enable_if_t<Any_Has_Static_Dimension_v<IMPL>,
-                          decltype(squared_norm_2(Expr_Selector<Expr_Selector_Enum::Generic>(),
-                                                  VMT.impl()))>
+      -> decltype(squared_norm_2(Expr_Selector<Expr_Selector_Enum::Generic>(), VMT.impl()))
+    requires(Any_Has_Static_Dimension_v<IMPL>)
 
   {
     DEBUG_SET_SELECTED(Expr_Selector_Enum::Static);
@@ -103,9 +102,8 @@ namespace LinearAlgebra
   auto
   norm_2(const Expr_Selector<Expr_Selector_Enum::Static>,  //
          const Dense_Vector_Crtp<IMPL>& VMT)
-      -> std::enable_if_t<Any_Has_Static_Dimension_v<IMPL>,
-                          decltype(norm_2(Expr_Selector<Expr_Selector_Enum::Generic>(),
-                                          VMT.impl()))>
+      -> decltype(norm_2(Expr_Selector<Expr_Selector_Enum::Generic>(), VMT.impl()))
+    requires(Any_Has_Static_Dimension_v<IMPL>)
 
   {
     DEBUG_SET_SELECTED(Expr_Selector_Enum::Static);

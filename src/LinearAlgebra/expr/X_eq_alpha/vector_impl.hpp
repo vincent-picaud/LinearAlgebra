@@ -39,7 +39,8 @@ namespace LinearAlgebra
   // Role: skip Blas when dimension are static
   //
   template <typename V0_IMPL, typename ALPHA_IMPL>
-  std::enable_if_t<Any_Has_Static_Dimension_v<V0_IMPL, ALPHA_IMPL>>
+    requires(Any_Has_Static_Dimension_v<V0_IMPL, ALPHA_IMPL>)
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
          Dense_Vector_Crtp<V0_IMPL>& V0,
          const Scalar_Crtp<ALPHA_IMPL>& alpha)

@@ -29,7 +29,7 @@ namespace LinearAlgebra
             typename MATRIX1_IMPL,
             typename MATRIX2_IMPL,
             typename MATRIX3_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
          Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
          const _plus_t_,
@@ -44,11 +44,11 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
       // [END_syrk]
-      -> std::enable_if_t<
-          Is_Symmetric_Matrix_v<MATRIX0_IMPL> and Is_Symmetric_Matrix_v<MATRIX3_IMPL> and
-          Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
-          Always_True_v<decltype(assign(matrix0, matrix3))> and
-          Always_True_v<decltype(Blas::syrk_AAt(alpha.value(), matrix1, beta.value(), matrix0))>>
+    requires(
+        Is_Symmetric_Matrix_v<MATRIX0_IMPL> and Is_Symmetric_Matrix_v<MATRIX3_IMPL> and
+        Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
+        requires { assign(matrix0, matrix3); } and
+        requires { Blas::syrk_AAt(alpha.value(), matrix1, beta.value(), matrix0); })
 
   {
     assert(same_mathematical_object_p(matrix1.impl(), matrix2.impl()));
@@ -115,7 +115,7 @@ namespace LinearAlgebra
             typename MATRIX1_IMPL,
             typename MATRIX2_IMPL,
             typename MATRIX3_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
          Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
          const _plus_t_,
@@ -130,11 +130,11 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
       // [END_syrk]
-      -> std::enable_if_t<
-          Is_Symmetric_Matrix_v<MATRIX0_IMPL> and Is_Symmetric_Matrix_v<MATRIX3_IMPL> and
-          Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
-          Always_True_v<decltype(assign(matrix0, matrix3))> and
-          Always_True_v<decltype(Blas::syrk_AtA(alpha.value(), matrix1, beta.value(), matrix0))>>
+    requires(
+        Is_Symmetric_Matrix_v<MATRIX0_IMPL> and Is_Symmetric_Matrix_v<MATRIX3_IMPL> and
+        Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
+        requires { assign(matrix0, matrix3); } and
+        requires { Blas::syrk_AtA(alpha.value(), matrix1, beta.value(), matrix0); })
 
   {
     assert(same_mathematical_object_p(matrix1.impl(), matrix2.impl()));
@@ -168,7 +168,7 @@ namespace LinearAlgebra
             typename MATRIX1_IMPL,
             typename MATRIX2_IMPL,
             typename MATRIX3_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
          Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
          const _plus_t_,
@@ -183,11 +183,11 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
       // [END_gemm]
-      -> std::enable_if_t<Is_Full_Matrix_v<MATRIX0_IMPL> and Is_Full_Matrix_v<MATRIX3_IMPL> and
-                          Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
-                          Always_True_v<decltype(assign(matrix0, matrix3))> and
-                          Always_True_v<decltype(Blas::gemm(
-                              alpha.value(), op1, matrix1, op2, matrix2, beta.value(), matrix0))>>
+    requires(
+        Is_Full_Matrix_v<MATRIX0_IMPL> and Is_Full_Matrix_v<MATRIX3_IMPL> and
+        Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
+        requires { assign(matrix0, matrix3); } and
+        requires { Blas::gemm(alpha.value(), op1, matrix1, op2, matrix2, beta.value(), matrix0); })
 
   {
     if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))

@@ -27,7 +27,7 @@ namespace LinearAlgebra
             typename VECTOR1_IMPL,
             typename MATRIX1_IMPL,
             typename VECTOR2_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
          Dense_Vector_Crtp<VECTOR0_IMPL>& vector0,
          const _plus_t_,
@@ -41,8 +41,7 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Vector_Crtp<VECTOR2_IMPL>& vector2)
       // [END_gemv]
-      -> std::enable_if_t<Always_True_v<
-          decltype(Blas::gemv(alpha.value(), op1, matrix1, vector1, beta.value(), vector0))>>
+    requires(requires { Blas::gemv(alpha.value(), op1, matrix1, vector1, beta.value(), vector0); })
   {
     if (not same_mathematical_object_p(vector0.impl(), vector2.impl()))
     {
@@ -72,7 +71,7 @@ namespace LinearAlgebra
             typename VECTOR1_IMPL,
             typename MATRIX1_IMPL,
             typename VECTOR2_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
          Dense_Vector_Crtp<VECTOR0_IMPL>& vector0,
          const _plus_t_,
@@ -86,8 +85,7 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Vector_Crtp<VECTOR2_IMPL>& vector2)
       // [END_symv]
-      -> std::enable_if_t<Always_True_v<
-          decltype(Blas::symv(alpha.value(), op1, matrix1, vector1, beta.value(), vector0))>>
+    requires(requires { Blas::symv(alpha.value(), op1, matrix1, vector1, beta.value(), vector0); })
   {
     if (not same_mathematical_object_p(vector0.impl(), vector2.impl()))
     {

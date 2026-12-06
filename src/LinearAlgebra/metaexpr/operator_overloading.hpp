@@ -46,10 +46,8 @@ namespace LinearAlgebra
   //----------------------------------------------------------------
   //
   template <typename A0_IMPL, typename A1_IMPL>
-  std::enable_if_t<
-      Is_Supported_MetaExpr_Argument_v<A0_IMPL, A1_IMPL>,
-      Detail::
-          MetaExpr_BinaryOp<Common_Element_Type_t<A0_IMPL, A1_IMPL>, _product_t_, A0_IMPL, A1_IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<A0_IMPL, A1_IMPL>)
+  Detail::MetaExpr_BinaryOp<Common_Element_Type_t<A0_IMPL, A1_IMPL>, _product_t_, A0_IMPL, A1_IMPL>
   operator*(const Crtp<A0_IMPL>& arg_0, const Crtp<A1_IMPL>& arg_1)
   {
     return {arg_0.impl(), arg_1.impl()};
@@ -81,11 +79,11 @@ namespace LinearAlgebra
 
   // Handle expression like: T * Vector<T>
   template <typename A1_IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<A1_IMPL>,
-                   Detail::MetaExpr_BinaryOp<Element_Type_t<A1_IMPL>,
-                                             _product_t_,
-                                             Scalar<Element_Type_t<A1_IMPL>>,
-                                             A1_IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<A1_IMPL>)
+  Detail::MetaExpr_BinaryOp<Element_Type_t<A1_IMPL>,
+                            _product_t_,
+                            Scalar<Element_Type_t<A1_IMPL>>,
+                            A1_IMPL>
   operator*(const Scalar<Element_Type_t<A1_IMPL>>& arg_0, const Crtp<A1_IMPL>& arg_1)
   {
     return {arg_0, arg_1.impl()};
@@ -98,14 +96,13 @@ namespace LinearAlgebra
   // -> user must _explicitly_ define the scalar type
   //
   template <typename USER_SCALAR, typename A1_IMPL>
-  std::enable_if_t<
-      Is_Supported_MetaExpr_Argument_v<A1_IMPL> and
-          // remove some ambiguities
-          not std::is_same_v<USER_SCALAR, Element_Type_t<A1_IMPL>>,
-      Detail::MetaExpr_BinaryOp<Common_Element_Type_t<Scalar<USER_SCALAR>, A1_IMPL>,
-                                _product_t_,
-                                Scalar<USER_SCALAR>,
-                                A1_IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<A1_IMPL> and
+             // remove some ambiguities
+             not std::is_same_v<USER_SCALAR, Element_Type_t<A1_IMPL>>)
+  Detail::MetaExpr_BinaryOp<Common_Element_Type_t<Scalar<USER_SCALAR>, A1_IMPL>,
+                            _product_t_,
+                            Scalar<USER_SCALAR>,
+                            A1_IMPL>
   operator*(const Scalar<USER_SCALAR>& arg_0, const Crtp<A1_IMPL>& arg_1)
   {
     return {arg_0, arg_1.impl()};
@@ -143,27 +140,24 @@ namespace LinearAlgebra
 
   // Handle expression like: complex<T> * Vector<T>
   template <typename A1_IMPL>
-  std::enable_if_t<
-      Is_Supported_MetaExpr_Argument_v<A1_IMPL>,
-      Detail::MetaExpr_BinaryOp<
-          Common_Element_Type_t<Scalar<std::complex<Element_Type_t<A1_IMPL>>>, A1_IMPL>,
-          _product_t_,
-          Scalar<std::complex<Element_Type_t<A1_IMPL>>>,
-          A1_IMPL>>
-  operator*(const Scalar<std::complex<Element_Type_t<A1_IMPL>>>& arg_0,
-            const Crtp<A1_IMPL>& arg_1)
+    requires(Is_Supported_MetaExpr_Argument_v<A1_IMPL>)
+  Detail::MetaExpr_BinaryOp<
+      Common_Element_Type_t<Scalar<std::complex<Element_Type_t<A1_IMPL>>>, A1_IMPL>,
+      _product_t_,
+      Scalar<std::complex<Element_Type_t<A1_IMPL>>>,
+      A1_IMPL>
+  operator*(const Scalar<std::complex<Element_Type_t<A1_IMPL>>>& arg_0, const Crtp<A1_IMPL>& arg_1)
   {
     return {arg_0, arg_1.impl()};
   }
 
   template <typename A1_IMPL>
-  std::enable_if_t<
-      Is_Supported_MetaExpr_Argument_v<A1_IMPL> && Is_Complex_v<Element_Type_t<A1_IMPL>>,
-      Detail::MetaExpr_BinaryOp<
-          Common_Element_Type_t<Scalar<typename Element_Type_t<A1_IMPL>::value_type>, A1_IMPL>,
-          _product_t_,
-          Scalar<typename Element_Type_t<A1_IMPL>::value_type>,
-          A1_IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<A1_IMPL> and Is_Complex_v<Element_Type_t<A1_IMPL>>)
+  Detail::MetaExpr_BinaryOp<
+      Common_Element_Type_t<Scalar<typename Element_Type_t<A1_IMPL>::value_type>, A1_IMPL>,
+      _product_t_,
+      Scalar<typename Element_Type_t<A1_IMPL>::value_type>,
+      A1_IMPL>
   operator*(const Scalar<typename Element_Type_t<A1_IMPL>::value_type>& arg_0,
             const Crtp<A1_IMPL>& arg_1)
   {
@@ -193,10 +187,8 @@ namespace LinearAlgebra
   //================================================================
   //
   template <typename A0_IMPL, typename A1_IMPL>
-  std::enable_if_t<
-      Is_Supported_MetaExpr_Argument_v<A0_IMPL, A1_IMPL>,
-      Detail::
-          MetaExpr_BinaryOp<Common_Element_Type_t<A0_IMPL, A1_IMPL>, _plus_t_, A0_IMPL, A1_IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<A0_IMPL, A1_IMPL>)
+  Detail::MetaExpr_BinaryOp<Common_Element_Type_t<A0_IMPL, A1_IMPL>, _plus_t_, A0_IMPL, A1_IMPL>
   operator+(const Crtp<A0_IMPL>& arg_0, const Crtp<A1_IMPL>& arg_1)
   {
     return {arg_0.impl(), arg_1.impl()};
@@ -207,7 +199,8 @@ namespace LinearAlgebra
   //================================================================
   //
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>, const IMPL&>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  const IMPL&
   operator+(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};
@@ -218,10 +211,8 @@ namespace LinearAlgebra
   //================================================================
   //
   template <typename A0_IMPL, typename A1_IMPL>
-  std::enable_if_t<
-      Is_Supported_MetaExpr_Argument_v<A0_IMPL, A1_IMPL>,
-      Detail::
-          MetaExpr_BinaryOp<Common_Element_Type_t<A0_IMPL, A1_IMPL>, _minus_t_, A0_IMPL, A1_IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<A0_IMPL, A1_IMPL>)
+  Detail::MetaExpr_BinaryOp<Common_Element_Type_t<A0_IMPL, A1_IMPL>, _minus_t_, A0_IMPL, A1_IMPL>
   operator-(const Crtp<A0_IMPL>& arg_0, const Crtp<A1_IMPL>& arg_1)
   {
     return {arg_0.impl(), arg_1.impl()};
@@ -233,8 +224,8 @@ namespace LinearAlgebra
   //================================================================
   //
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>,
-                   Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _unary_minus_t_, IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _unary_minus_t_, IMPL>
   operator-(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};
@@ -245,29 +236,29 @@ namespace LinearAlgebra
   //////////////////////////////////////////////////////////////////
   //
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>,
-                   Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _transpose_t_, IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _transpose_t_, IMPL>
   transpose(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};
   }
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>,
-                   Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _transConj_t_, IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _transConj_t_, IMPL>
   transConj(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};
   }
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>,
-                   Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _conjugate_t_, IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _conjugate_t_, IMPL>
   conjugate(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};
   }
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>,
-                   Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _identity_t_, IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _identity_t_, IMPL>
   identity(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};
@@ -278,8 +269,8 @@ namespace LinearAlgebra
   //////////////////////////////////////////////////////////////////
   //
   template <typename IMPL>
-  std::enable_if_t<Is_Supported_MetaExpr_Argument_v<IMPL>,
-                   Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _inverse_t_, IMPL>>
+    requires(Is_Supported_MetaExpr_Argument_v<IMPL>)
+  Detail::MetaExpr_UnaryOp<Element_Type_t<IMPL>, _inverse_t_, IMPL>
   inverse(const Crtp<IMPL>& arg)
   {
     return {arg.impl()};

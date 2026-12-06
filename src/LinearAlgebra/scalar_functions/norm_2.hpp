@@ -69,7 +69,8 @@ namespace LinearAlgebra
 
   template <typename T>
   auto
-  norm_2(const T& alpha) -> std::enable_if_t<Is_Norm_2_Scalar_v<T>, decltype(std::abs(alpha))>
+  norm_2(const T& alpha) -> decltype(std::abs(alpha))
+    requires(Is_Norm_2_Scalar_v<T>)
   {
     return std::abs(alpha);
   }
@@ -80,7 +81,8 @@ namespace LinearAlgebra
   //
   template <typename T>
   auto
-  squared_norm_2(const T& alpha) -> std::enable_if_t<std::is_arithmetic_v<T>, decltype(alpha * alpha)>
+  squared_norm_2(const T& alpha) -> decltype(alpha * alpha)
+    requires(std::is_arithmetic_v<T>)
   {
     return alpha * alpha;
   }

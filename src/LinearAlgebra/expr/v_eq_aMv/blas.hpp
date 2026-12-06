@@ -21,7 +21,7 @@ namespace LinearAlgebra
             typename VECTOR0_IMPL,
             typename VECTOR1_IMPL,
             typename MATRIX1_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
          Dense_Vector_Crtp<VECTOR0_IMPL>& vector0,
          const _product_t_,
@@ -30,8 +30,7 @@ namespace LinearAlgebra
          const _matrix_unary_op_t_<OP1_ENUM> op1,
          const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
          const Dense_Vector_Crtp<VECTOR1_IMPL>& vector1)
-      -> std::enable_if_t<
-          Always_True_v<decltype(Blas::gemv(alpha.value(), op1, matrix1, vector1, 0, vector0))>>
+    requires(requires { Blas::gemv(alpha.value(), op1, matrix1, vector1, 0, vector0); })
   {
     assert(are_not_aliased_p(vector0, matrix1));
     assert(are_not_aliased_p(vector0, vector1));
@@ -52,7 +51,7 @@ namespace LinearAlgebra
             typename VECTOR0_IMPL,
             typename VECTOR1_IMPL,
             typename MATRIX1_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
          Dense_Vector_Crtp<VECTOR0_IMPL>& vector0,
          const _product_t_,
@@ -61,8 +60,7 @@ namespace LinearAlgebra
          const _matrix_unary_op_t_<OP1_ENUM> op1,
          const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
          const Dense_Vector_Crtp<VECTOR1_IMPL>& vector1)
-      -> std::enable_if_t<
-          Always_True_v<decltype(Blas::symv(alpha.value(), op1, matrix1, vector1, 0, vector0))>>
+    requires(requires { Blas::symv(alpha.value(), op1, matrix1, vector1, 0, vector0); })
   {
     assert(are_not_aliased_p(vector0, matrix1));
     assert(are_not_aliased_p(vector0, vector1));
@@ -84,7 +82,7 @@ namespace LinearAlgebra
             typename VECTOR0_IMPL,
             typename VECTOR1_IMPL,
             typename MATRIX1_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
          Dense_Vector_Crtp<VECTOR0_IMPL>& vector0,
          const _product_t_,
@@ -93,9 +91,10 @@ namespace LinearAlgebra
          const _matrix_unary_op_t_<OP1_ENUM> op1,
          const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
          const Dense_Vector_Crtp<VECTOR1_IMPL>& vector1)
-      -> std::enable_if_t<Always_True_v<decltype(Blas::copy(vector1, vector0))> and
-                          Always_True_v<decltype(Blas::scal(alpha.value(), vector0))> and
-                          Always_True_v<decltype(Blas::trmv(op1, matrix1, vector0))>>
+    requires(
+        requires { Blas::copy(vector1, vector0); } and
+        requires { Blas::scal(alpha.value(), vector0); } and
+        requires { Blas::trmv(op1, matrix1, vector0); })
   {
     assert(matrix1.I_size() == matrix1.J_size());  // TODO: extend to the rectangular case
 

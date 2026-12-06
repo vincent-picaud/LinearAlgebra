@@ -10,11 +10,11 @@ namespace LinearAlgebra
   // ////////////////////////////////////////////////////////////////
   //
   template <typename V0_IMPL, typename V1_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Generic> selected,
          Matrix_Crtp<V0_IMPL>& v0,
          const Matrix_Crtp<V1_IMPL>& v1)
-      -> std::enable_if_t<Always_True_v<decltype(Detail::generic_copy(v0.impl(), v1.impl()))>>
+    requires(requires { Detail::generic_copy(v0.impl(), v1.impl()); })
   {
     assert(dimension_predicate(v0.impl()) == dimension_predicate(v1.impl()));
 
@@ -40,7 +40,8 @@ namespace LinearAlgebra
   // Role: skip Blas when dimension are static
   //
   template <typename V0_IMPL, typename V1_IMPL>
-  std::enable_if_t<Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL>>
+    requires(Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL>)
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
          Matrix_Crtp<V0_IMPL>& v0,
          const Matrix_Crtp<V1_IMPL>& v1)

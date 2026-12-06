@@ -15,7 +15,7 @@ namespace LinearAlgebra
   //////////////////////////////////////////////////////////////////
   //
   template <typename V0_IMPL, typename ALPHA_IMPL, typename V1_IMPL, typename V2_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Generic> selected,
          Vector_Crtp<V0_IMPL>& v0,
          const _plus_t_,
@@ -23,8 +23,9 @@ namespace LinearAlgebra
          const Scalar_Crtp<ALPHA_IMPL>& alpha,
          const Vector_Crtp<V1_IMPL>& v1,
          const Vector_Crtp<V2_IMPL>& v2)
-      -> std::enable_if_t<Always_True_v<
-          decltype(Detail::generic_X0_eq_aX1_X2(v0.impl(), alpha.impl(), v1.impl(), v2.impl()))>>
+    requires(requires {
+      Detail::generic_X0_eq_aX1_X2(v0.impl(), alpha.impl(), v1.impl(), v2.impl());
+    })
   {
     Detail::generic_X0_eq_aX1_X2(v0.impl(), alpha.impl(), v1.impl(), v2.impl());
 
@@ -66,7 +67,7 @@ namespace LinearAlgebra
   //////////////////////////////////////////////////////////////////
   //
   template <typename V0_IMPL, typename ALPHA_IMPL, typename V1_IMPL, typename V2_IMPL>
-  auto
+  void
   assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
          Vector_Crtp<V0_IMPL>& v0,
          const _plus_t_,
@@ -74,7 +75,7 @@ namespace LinearAlgebra
          const Scalar_Crtp<ALPHA_IMPL>& alpha,
          const Vector_Crtp<V1_IMPL>& v1,
          const Vector_Crtp<V2_IMPL>& v2)
-      -> std::enable_if_t<Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL, V2_IMPL>>
+    requires(Any_Has_Static_Dimension_v<V0_IMPL, V1_IMPL, V2_IMPL>)
   {
     assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
            v0.impl(),

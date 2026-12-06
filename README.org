@@ -30,6 +30,10 @@
     - [[#similar][Similar]]
     - [[#copy][Copy]]
     - [[#lowerupper-bound][lower/upper bound]]
+- [[#roadmap][Roadmap]]
+  - [[#generic-implementation-of-v--alpha-opm-1-v][Generic implementation of v = alpha op(M)^-1 v]]
+  - [[#generic-implementation-of-m--alpha-opa-opb--beta-c][Generic implementation of M = alpha op(A) op(B) + beta C]]
+  - [[#tiny-matrices-use-the-generic-matrix-vector-product][Tiny matrices: use the generic matrix-vector product]]
 - [[#faq][FAQ]]
   - [[#resizable-vectormatrix-][Resizable vector/matrix ?]]
   - [[#expression-template][Expression Template]]
@@ -965,6 +969,31 @@ upper_bound(const Dense_Vector_Crtp<IMPL>& X, const Element_Type_t<IMPL>& value)
 
 They can be used to create view, see [[id:907674bf-2cae-4a34-8061-b5039240e93b][View from lower/upper bounds]]
 
+
+* Roadmap
+
+** TODO Generic implementation of v = alpha op(M)^-1 v
+
+Only a Blas implementation exists (=trsv=, see
+[[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/blas.hpp][expr/v_eq_a_inv_Mv/blas.hpp]]): =op = conjugate=, element
+types not supported by Blas (=int=...) or a build without Blas are
+not available. Add a Generic implementation on the same principle as
+[[file:src/LinearAlgebra/expr/v_eq_aMv/generic.hpp][expr/v_eq_aMv/generic.hpp]] (the matrix seen as the sum of its stored
+elements).
+
+** TODO Generic implementation of M = alpha op(A) op(B) + beta C
+
+Same situation for the matrix-matrix product: only Blas
+implementations exist (=gemm=, =syrk=, see
+[[file:src/LinearAlgebra/expr/M_eq_aMM_bM/blas.hpp][expr/M_eq_aMM_bM/blas.hpp]]).
+
+** TODO Tiny matrices: use the generic matrix-vector product
+
+Matrices with a static size (=Tiny_*=) still use Blas for =v = alpha
+op(M) v (+ beta v)=. Other expressions (=X0_eq_aX1_X2=, =X_eq_aX=...)
+already skip Blas for static sizes (=Expr_Selector_Enum::Static=):
+do the same for the matrix-vector product, now that a Generic
+implementation exists.
 
 * FAQ
 

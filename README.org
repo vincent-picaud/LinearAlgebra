@@ -4,6 +4,15 @@
 
 * Table of content                                           :TOC_3:noexport:
 - [[#what-is-it][What is it?]]
+  - [[#a-first-example][A first example]]
+- [[#key-concepts][Key concepts]]
+  - [[#vectors-matrices-and-views][Vectors, matrices and views]]
+  - [[#expressions][Expressions]]
+  - [[#choice-of-the-implementation][Choice of the implementation]]
+- [[#pros-and-cons][Pros and cons]]
+  - [[#pros][Pros]]
+  - [[#cons][Cons]]
+- [[#supported-expressions][Supported expressions]]
 - [[#build][Build]]
   - [[#dependencies][Dependencies]]
   - [[#with-meson][With Meson]]
@@ -15,10 +24,9 @@
   - [[#view-from-lowerupper-bounds][View from lower/upper bounds]]
   - [[#matrix-views][Matrix views]]
   - [[#creating-your-own-matrix-type-specialization][Creating your own matrix type specialization]]
-  - [[#generic-view][Generic View]]
   - [[#conjugate-gradients][Conjugate gradients]]
   - [[#direct-call-to-lapack][Direct call to Lapack]]
-- [[#doc-under-construction][Doc (Under construction)]]
+- [[#reference][Reference]]
   - [[#types][Types]]
     - [[#matrix-types][Matrix types]]
   - [[#meta-programming][Meta-Programming]]
@@ -41,6 +49,7 @@
   - [[#tiny-matrices-use-the-generic-matrix-vector-product][Tiny matrices: use the generic matrix-vector product]]
   - [[#as_view][as_view()]]
   - [[#rebind-for-views][rebind() for views]]
+  - [[#examples-of-generic-views][Examples of generic views]]
 - [[#faq][FAQ]]
   - [[#resizable-vectormatrix-][Resizable vector/matrix ?]]
   - [[#expression-template][Expression Template]]
@@ -48,14 +57,187 @@
 
 * What is it?
 
-This is a light weight Linear Algebra C++20 library I am currently developing for my own stuff.
-
-Early development stage *-> Do not use it right now!* 
+LinearAlgebra is a small header-only C++20 library for dense linear
+algebra. It is developed for my own needs and is still at an *early
+stage*: the API can change.
 
 The goals are:
-- a good compromise between performance and library complexity
-- shorter compilation time than libs like [[https://gitlab.com/libeigen/eigen][Eigen]] or [[https://bitbucket.org/blaze-lib/blaze/src/master/][Blaze]].
-- a concise wrapping of libraries like [[https://github.com/xianyi/OpenBLAS][Blas]], [[https://github.com/flame/blis][Blis]], Lapacke, etc.
+- a good compromise between performance and library complexity,
+- shorter compilation times than libraries like [[https://gitlab.com/libeigen/eigen][Eigen]] or [[https://bitbucket.org/blaze-lib/blaze/src/master/][Blaze]],
+- a concise wrapping of [[https://github.com/xianyi/OpenBLAS][Blas]] and Lapacke, with a generic fallback when
+  they cannot be used.
+
+** A first example
+
+#+begin_src cpp :eval never
+#include "LinearAlgebra/matrix.hpp"
+#include "LinearAlgebra/vector.hpp"
+
+#include <iostream>
+
+using namespace LinearAlgebra;
+
+int
+main()
+{
+  Matrix<double> M(3, 2);    // dynamic size: 3 rows, 2 columns
+  Tiny_Vector<double, 2> v;  // static size: 2
+  Vector<double> w(3), u(3);
+
+  M = 1;
+  v = 2;
+  w = 3;
+
+  w = 2 * M * v + w;  // one call to Blas gemv, no temporary
+
+  Symmetric_Matrix<double> S(3, 3);  // only the lower triangle is stored
+  S = 1;
+
+  u = S * w - w;  // Blas symv, here with beta = -1
+  std::cout << u << std::endl;
+}
+#+end_src
+
+prints =22= three times: =w= is =2 * 2 * 2 + 3 = 11=, then =u= is
+=3 * 11 - 11 = 22=.
+
+* Key concepts
+
+** Vectors, matrices and views
+
+- *Vectors and matrices own their memory.* Their sizes are either
+  dynamic (=Vector<T>=, =Matrix<T>=) or known at compile time
+  (=Tiny_Vector<T, N>=, =Tiny_Matrix<T, I, J>=, stored without heap
+  allocation).
+- *Matrices have a structure*: full, symmetric, hermitian, triangular,
+  unit triangular or strictly triangular. A structured matrix stores
+  only one triangle: =Symmetric_Matrix<T>= stores its lower part, and
+  =M(i, j)= is only valid for a stored element.
+- *Views* look at the memory of another object without copying it: a
+  block of a vector or a matrix, a row, a column, the diagonal, or the
+  same matrix seen with another structure
+  (=create_matrix_view_lower_triangular(M)=...). A view is mutable or
+  const.
+- Matrices are stored by columns, as Blas expects.
+
+** Expressions
+
+An expression like
+#+begin_src cpp :eval never
+w = 2 * transpose(M) * v + 3 * w;
+#+end_src
+is not computed operator by operator. Its tree is built at compile
+time, then rewritten in a *canonical form* (see
+[[file:src/LinearAlgebra/expr/canonical_form.hpp][expr/canonical_form.hpp]]): signs and scalar factors are gathered, terms
+are ordered. The canonical form must be one of the *master forms* of
+the [[id:e82d6dc2-f96f-44fe-874a-4fab36da6edc][Supported expressions]] table, which are computed in one call,
+without temporary. So
+#+begin_src cpp :eval never
+w = 3 * w + 2 * transpose(M) * v;
+w = -(-2 * transpose(M) * v - 3 * w);
+#+end_src
+are the same Blas =gemv= call. An expression that has no master form
+does not compile: you decide where the temporaries are.
+
+** Choice of the implementation
+
+Each master form can have several implementations. They are tried in
+this order, the first one that applies is used:
+1. *Static*: an object has a size known at compile time (=Tiny_*=): a
+   simple loop, that the compiler can unroll,
+2. *Blas*: the element type (=float=, =double= and their complex
+   versions), the structure and the operation are supported by Blas,
+3. *Generic*: plain C++ loops, for any element type.
+
+For instance, =v = 2 * conjugate(M) * w= uses the generic
+implementation, as the standard CBLAS has no =conjugate= operation;
+so does =v = 2 * M * w= with =int= elements.
+
+* Pros and cons
+
+** Pros
+
+- *No hidden temporary*: an expression is computed in one call, or
+  does not compile.
+- *Blas and Lapack without effort*: they are used automatically when
+  possible, with a generic fallback (any element type, =conjugate=,
+  build without Blas).
+- *Structured matrices*: symmetric, hermitian and triangular matrices
+  store one triangle and use the matching Blas routine (=symv=,
+  =trmv=, =trsv=, =syrk=...).
+- *Static sizes*: =Tiny_*= objects need no heap allocation, and their
+  sizes are known to the compiler (simple loops it can unroll).
+- *Size checks*: in debug mode, every expression checks the sizes of
+  its operands with an assertion.
+- *Light views*: blocks, rows, columns, diagonals, structured views of
+  a full matrix, without copy.
+- *Extensible*: a new matrix type is a new set of policies (see
+  [[id:126056a1-f848-43f8-9f4a-dcebe210099a][Creating your own matrix type specialization]]); a new expression is one
+  =assign()= overload in canonical form.
+
+** Cons
+
+- *Only the master forms are supported*: =w = M * M * v= does not
+  compile, you must write the intermediate vector yourself.
+- *Some forms need Blas*: =v = alpha op(M)^-1 w= and the matrix
+  products =M0 = alpha op(M1) op(M2) + beta M3= have no generic
+  implementation yet (see [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]]).
+- *Aliasing with Blas*: when Blas is used, the destination cannot be
+  a factor of a product. =w = S * w= fails an assertion in debug mode;
+  write =u = S * w= then =w = u=.
+- *Dense matrices only*, stored by columns. No sparse matrices, no
+  SIMD intrinsics, no resizing (see [[id:3a48620f-77da-4261-a5d1-fef2457b6606][FAQ]]).
+- *Template error messages* can be long: an unsupported expression
+  ends with a =static_assert= "Unknown Pattern", after a long list of
+  candidates.
+- *Early stage*: few users, the API still changes.
+
+* Supported expressions
+  :PROPERTIES:
+  :ID:       e82d6dc2-f96f-44fe-874a-4fab36da6edc
+  :END:
+
+=X= is a vector or a matrix, =v= a vector, =M= a matrix, =alpha= and
+=beta= scalars, and =op= is =identity=, =transpose=, =conjugate= or
+=transConj=. A ✓ means that the implementation exists for every
+structure and every =op=.
+
+| Master form                          | Static (=Tiny_*=) | Blas                                                                                    | Generic |
+|--------------------------------------+-------------------+-----------------------------------------------------------------------------------------+---------|
+| =X = alpha=                          | ✓                 |                                                                                         | ✓       |
+| =X0 = X1=                            | ✓                 | =copy= (vectors)                                                                        | ✓       |
+| =X0 = alpha X1=                      | ✓                 | =scal= (vectors)                                                                        | ✓       |
+| =X0 = -X1=                           | ✓                 |                                                                                         | ✓       |
+| =X0 = alpha X1 + X2=                 | ✓                 |                                                                                         | ✓       |
+| =v0 = alpha op(M) v1=                |                   | =gemv= (full), =symv= (symmetric), =trmv= (triangular, unit triangular)                 | ✓       |
+| =v0 = alpha op(M) v1 + beta v2=      |                   | =gemv= (full), =symv= (symmetric)                                                       | ✓       |
+| =v0 = alpha op(M)^-1 v1=             |                   | =trsv= (triangular, unit triangular)                                                    |         |
+| =M0 = alpha op(M1) op(M2) + beta M3= |                   | =gemm= (all full, =op= without =conjugate=), =syrk= (=M0= symmetric, =M2= = =M1=, one =op= is =transpose=) |         |
+
+Notes:
+- the Blas column only applies to =float=, =double=,
+  =std::complex<float>= and =std::complex<double>=, and to the =op=
+  that CBLAS supports (=conjugate= alone is not one of them),
+- a =Tiny_*= object currently uses Blas for the matrix-vector
+  products (see [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]]),
+- the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
+  =copy.hpp=, =X_eq_aX.hpp=, =X_eq_neg_X.hpp=, =X0_eq_aX1_X2.hpp=,
+  =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp= and
+  =M_eq_aMM_bM.hpp=.
+
+Every other way of writing these expressions reaches the master form,
+for instance:
+
+| Written                        | Master form                            |
+|--------------------------------+----------------------------------------|
+| =w = v=                        | =X0 = X1=                              |
+| =w = v1 - v2=                  | =X0 = alpha X1 + X2=, =alpha = -1=      |
+| =w = -(2 * v1 - v2)=           | =X0 = alpha X1 + X2=, =alpha = -2=      |
+| =w = M * v=                    | =v0 = alpha op(M) v1=, =alpha = 1=      |
+| =w = u - transpose(M) * v=     | =v0 = alpha op(M) v1 + beta v2=        |
+| =w = conjugate(2 * M) * v=     | =v0 = alpha op(M) v1=, =alpha = conj(2)= |
+| =w = inverse(L) * w=           | =v0 = alpha op(M)^-1 v1=, =alpha = 1=   |
+| =C = 2 * A * transpose(B) + C= | =M0 = alpha op(M1) op(M2) + beta M3=   |
 
 * Build
 
@@ -366,6 +548,9 @@ submatrix:
 
 
 ** Creating your own matrix type specialization
+   :PROPERTIES:
+   :ID:       126056a1-f848-43f8-9f4a-dcebe210099a
+   :END:
 
 You can define your own matrix type specialization:
 
@@ -428,10 +613,6 @@ main()
   return 0;
 }
 #+END_src
-
-** TODO Generic View
-Easier interfacing with non generic code (.cpp files etc...).
-  - [ ] add some examples
 
 ** Conjugate gradients
 
@@ -663,12 +844,12 @@ v such that w=M.v :
 1
 #+END_example
 
-* Doc (Under construction)
+* Reference
 
 ** Types
 *** Matrix types 
 
- For the moment I only have defined =dense= matrices (BLAS compatible with column major order):
+ Only =dense= matrices are defined (stored by columns, as Blas expects):
 
  #+BEGIN_SRC sh :wrap "src cpp :eval never" :results output :exports results
 cat $(pwd)/examples/some_matrix_types.cpp
@@ -742,26 +923,29 @@ class Default_Matrix;         // or {Default_Matrix_View, Default_Matrix_Const_V
  | Dynamic                                              | Static                                                    |
  |------------------------------------------------------+-----------------------------------------------------------|
  | Matrix<T> M(I_size, J_size);                         | Tiny_Matrix<T, I_SIZE, J_SIZE> M;                         |
- | Symmetric_Matrix<T> M(I_size, J_size);               | Tiny_Symmetric_Matrix<T, SIZE> M;                         |
- | Hermitian_Matrix<T> M(I_size, J_size);               | Tiny_Hermitian_Matrix<T, SIZE> M;                         |
+ | Symmetric_Matrix<T> M(size, size);                   | Tiny_Symmetric_Matrix<T, SIZE> M;                         |
+ | Hermitian_Matrix<T> M(size, size);                   | Tiny_Hermitian_Matrix<T, SIZE> M;                         |
  | Lower_Triangular_Matrix<T> M(I_size, J_size);        | Tiny_Lower_Triangular_Matrix<T, I_SIZE, J_SIZE> M;        |
  | Upper_Triangular_Matrix<T> M(I_size, J_size);        | Tiny_Upper_Triangular_Matrix<T, I_SIZE, J_SIZE> M;        |
- | Lower_Triangular_Strict_Matrix<T> M(I_size, J_size); | Tiny_Lower_Triangular_Strict_Matrix<T, I_SIZE, J_SIZE> M; |
- | Upper_Triangular_Strict_Matrix<T> M(I_size, J_size); | Tiny_Upper_Triangular_Strict_Matrix<T, I_SIZE, J_SIZE> M; |
- | Lower_Unit_Triangular_Matrix<T> M(I_size, J_size);   | Tiny_Lower_Unit_Triangular_Matrix<T, I_SIZE, J_SIZE> M;   |
- | Upper_Unit_Triangular_Matrix<T> MI_size, J_size);    | Tiny_Upper_Unit_Triangular_Matrix<T, I_SIZE, J_SIZE> M;   |
+ | Strict_Lower_Triangular_Matrix<T> M(I_size, J_size); | Tiny_Strict_Lower_Triangular_Matrix<T, I_SIZE, J_SIZE> M; |
+ | Strict_Upper_Triangular_Matrix<T> M(I_size, J_size); | Tiny_Strict_Upper_Triangular_Matrix<T, I_SIZE, J_SIZE> M; |
+ | Unit_Lower_Triangular_Matrix<T> M(I_size, J_size);   | Tiny_Unit_Lower_Triangular_Matrix<T, I_SIZE, J_SIZE> M;   |
+ | Unit_Upper_Triangular_Matrix<T> M(I_size, J_size);   | Tiny_Unit_Upper_Triangular_Matrix<T, I_SIZE, J_SIZE> M;   |
  |------------------------------------------------------+-----------------------------------------------------------|
-
 
  Please note that by default Symmetric/Hermitian matrices are stored in their *Lower* part.
 
- For each case you can also use *views*, there are two types of view:
- mutable one and constant one. For instance:
+ Each structure can also be seen through a *view*, mutable or const,
+ with =create_matrix_view_full=, =create_matrix_view_lower_triangular=,
+ =create_matrix_view_strict_lower_triangular=,
+ =create_matrix_view_unit_lower_triangular=,
+ =create_matrix_view_symmetric=, =create_matrix_view_hermitian= (and
+ the =upper= versions). For instance:
 
  #+begin_src cpp :eval never
 Matrix<double> M(10, 5);
 
-auto view = view_as_lower_triangular_strict(M.as_const());
+auto view = create_matrix_view_strict_lower_triangular(M.as_const());
  #+end_src
 
  will return a constant view (a lightweight matrix where only pointers
@@ -804,24 +988,16 @@ static_assert(not Has_Static_Size_v<Matrix<double>>);  // safely
   static_assert(not Has_Static_I_Size_v<Matrix<int>>);
  #+END_SRC
 
-- =Has_Static_I_Size_v:= check if a matrix has a static =I_size= (number of rows):
- #+BEGIN_SRC cpp :eval never
-  static_assert(Has_Static_I_Size_v<Tiny_Matrix<int, 3, 4>>);
-  static_assert(not Has_Static_I_Size_v<Matrix<int>>);
- #+END_SRC
-
-- =Any_Static_I_Size_v:= check if any matrix has a static =I_size= (number of rows):
+- =Any_Has_Static_I_Size_v:= check if any matrix has a static =I_size= (number of rows):
  #+BEGIN_SRC cpp :eval never
 static_assert(Any_Has_Static_I_Size_v<Vector<int>, Tiny_Matrix<int, 3, 4>>);
  #+END_SRC
 
 - =Has_Static_J_Size_v:= same than =I_size= but for columns
-- =Any_Static_J_Size_v:= same than =I_size= but for columns
+- =Any_Has_Static_J_Size_v:= same than =I_size= but for columns
 
 
-TODO: move to function with links:
-
-Two functions, declared as =constexpr=:
+Two =constexpr= functions:
 - =get_static_size_if_any(...)= that returns a static size if any. 
 
   CAVEAT: it does not check if all sizes are equal!
@@ -1026,6 +1202,9 @@ interface can be passed by reference, but never copied, which would
 slice the object.
 
 * Roadmap
+  :PROPERTIES:
+  :ID:       c2eb3a12-2b77-45bf-9aef-4453aef39bd9
+  :END:
 
 ** TODO Generic implementation of v = alpha op(M)^-1 v
 
@@ -1061,7 +1240,15 @@ Views can be built empty (=Default_Vector_View()=,
 point to some data afterwards. Caveat: constness (a const view must
 not be rebound to non-const data, and conversely).
 
+** TODO Examples of generic views
+
+Add examples of =as_generic_view()=, which eases the interfacing
+with non generic code (functions compiled in a =.cpp= file...).
+
 * FAQ
+  :PROPERTIES:
+  :ID:       3a48620f-77da-4261-a5d1-fef2457b6606
+  :END:
 
 ** Resizable vector/matrix ?
 
@@ -1074,33 +1261,9 @@ implement some generic routines.
 
 ** Expression Template 
 
-An expression is computed without temporary only if it is one of
-the forms below, called /master forms/. Each one is mapped to Blas
-when possible, otherwise to a generic implementation:
-
-| Master form                                  | Header                   |
-|----------------------------------------------+--------------------------|
-| =X = alpha=                                  | =expr/X_eq_alpha_*.hpp=  |
-| =X0 = X1=                                    | =expr/copy.hpp=          |
-| =X0 = alpha X1=                              | =expr/X_eq_aX.hpp=        |
-| =X0 = -X1=                                   | =expr/X_eq_neg_X.hpp=     |
-| =X0 = alpha X1 + X2=                         | =expr/X0_eq_aX1_X2.hpp=   |
-| =v0 = alpha op(M) v1=                        | =expr/v_eq_aMv.hpp=       |
-| =v0 = alpha op(M) v1 + beta v2=              | =expr/v_eq_aMv_bv.hpp=    |
-| =v0 = alpha op(M)^-1 v1=                     | =expr/v_eq_a_inv_Mv.hpp=  |
-| =M0 = alpha op(M1) op(M2) + beta M3=         | =expr/M_eq_aMM_bM.hpp=    |
-
-where =op= is =identity=, =transpose=, =conjugate= or =transConj=.
-
-Any other way of writing these expressions is reduced to its master
-form (see [[file:src/LinearAlgebra/expr/canonical_form.hpp][expr/canonical_form.hpp]]), for instance:
-#+begin_src cpp :eval never
-V = 2 * transpose(M) * U + 3 * V;
-V = 3 * V + transpose(M) * U;
-#+end_src
-
-An expression that has no master form does not compile ("Unknown
-Pattern"), for instance:
+Only the master forms of the [[id:e82d6dc2-f96f-44fe-874a-4fab36da6edc][Supported expressions]] table are
+computed, possibly written in another way. An expression that has no
+master form does not compile ("Unknown Pattern"), for instance:
 #+begin_src cpp :eval never
 V = 2 * transpose(M) * M * U + 2 * V;  // two matrix products
 #+end_src

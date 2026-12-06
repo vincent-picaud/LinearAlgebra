@@ -51,17 +51,17 @@ namespace LinearAlgebra::Blas
   // Xscal
   //================
   //
-  static inline auto
+  inline auto
   scal(const std::size_t n, const float alpha, float *x, const std::size_t incx)
   {
     cblas_sscal(n, alpha, x, incx);
   }
-  static inline auto
+  inline auto
   scal(const std::size_t n, const double alpha, double *x, const std::size_t incx)
   {
     cblas_dscal(n, alpha, x, incx);
   }
-  static inline auto
+  inline auto
   scal(const std::size_t n,
        const std::complex<float> &alpha,
        std::complex<float> *x,
@@ -69,7 +69,7 @@ namespace LinearAlgebra::Blas
   {
     cblas_cscal(n, &alpha, x, incx);
   }
-  static inline auto
+  inline auto
   scal(const std::size_t n,
        const std::complex<double> &alpha,
        std::complex<double> *x,
@@ -80,22 +80,22 @@ namespace LinearAlgebra::Blas
   // Xnrm2
   //================
   //
-  static inline auto
+  inline auto
   nrm2(const std::size_t n, const float *x, const std::size_t incx)
   {
     return cblas_snrm2(n, x, incx);
   }
-  static inline auto
+  inline auto
   nrm2(const std::size_t n, const double *x, const std::size_t incx)
   {
     return cblas_dnrm2(n, x, incx);
   }
-  static inline auto
+  inline auto
   nrm2(const std::size_t n, const std::complex<float> *x, const std::size_t incx)
   {
     return cblas_scnrm2(n, x, incx);
   }
-  static inline auto
+  inline auto
   nrm2(const std::size_t n, const std::complex<double> *x, const std::size_t incx)
   {
     return cblas_dznrm2(n, x, incx);
@@ -104,7 +104,7 @@ namespace LinearAlgebra::Blas
   // Xdot
   //================
   //
-  static inline auto
+  inline auto
   dot(const std::size_t n,
       const float *x,
       const std::size_t incx,
@@ -115,7 +115,7 @@ namespace LinearAlgebra::Blas
 
     return cblas_sdot(n, x, incx, y, incy);
   }
-  static inline auto
+  inline auto
   dot(const std::size_t n,
       const double *x,
       const std::size_t incx,
@@ -126,7 +126,7 @@ namespace LinearAlgebra::Blas
 
     return cblas_ddot(n, x, incx, y, incy);
   }
-  static inline std::complex<float>
+  inline std::complex<float>
   dot(const std::size_t n,
       const std::complex<float> *x,
       const std::size_t incx,
@@ -141,7 +141,7 @@ namespace LinearAlgebra::Blas
     cblas_cdotc_sub(n, x, incx, y, incy, &result);
     return result;
   }
-  static inline std::complex<double>
+  inline std::complex<double>
   dot(const std::size_t n,
       const std::complex<double> *x,
       const std::size_t incx,
@@ -160,7 +160,7 @@ namespace LinearAlgebra::Blas
   // Xcopy
   //================
   //
-  static inline void
+  inline void
   copy(
       const std::size_t n, const float *x, const std::size_t incx, float *y, const std::size_t incy)
   {
@@ -169,7 +169,7 @@ namespace LinearAlgebra::Blas
     cblas_scopy(n, x, incx, y, incy);
   }
 
-  static inline void
+  inline void
   copy(const std::size_t n,
        const double *x,
        const std::size_t incx,
@@ -181,7 +181,7 @@ namespace LinearAlgebra::Blas
     cblas_dcopy(n, x, incx, y, incy);
   }
 
-  static inline void
+  inline void
   copy(const std::size_t n,
        const std::complex<float> *x,
        const std::size_t incx,
@@ -193,7 +193,7 @@ namespace LinearAlgebra::Blas
     cblas_ccopy(n, x, incx, y, incy);
   }
 
-  static inline void
+  inline void
   copy(const std::size_t n,
        const std::complex<double> *x,
        const std::size_t incx,
@@ -243,7 +243,7 @@ namespace LinearAlgebra::Blas
   // Xtrmv: y=α.M.x, M triangular
   //================
   //
-  static inline void
+  inline void
   trmv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -258,7 +258,7 @@ namespace LinearAlgebra::Blas
 
     cblas_strmv(order, uplo, trans, diag, n, a, lda, x, incx);
   }
-  static inline void
+  inline void
   trmv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -273,7 +273,7 @@ namespace LinearAlgebra::Blas
 
     cblas_dtrmv(order, uplo, trans, diag, n, a, lda, x, incx);
   }
-  static inline void
+  inline void
   trmv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -288,7 +288,7 @@ namespace LinearAlgebra::Blas
 
     cblas_ctrmv(order, uplo, trans, diag, n, a, lda, x, incx);
   }
-  static inline void
+  inline void
   trmv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -307,7 +307,7 @@ namespace LinearAlgebra::Blas
   // Xtrsv: y=α.inverse(M).x, M triangular
   //================
   //
-  static inline void
+  inline void
   trsv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -322,7 +322,7 @@ namespace LinearAlgebra::Blas
 
     cblas_strsv(order, uplo, trans, diag, n, a, lda, x, incx);
   }
-  static inline void
+  inline void
   trsv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -337,7 +337,7 @@ namespace LinearAlgebra::Blas
 
     cblas_dtrsv(order, uplo, trans, diag, n, a, lda, x, incx);
   }
-  static inline void
+  inline void
   trsv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -352,7 +352,7 @@ namespace LinearAlgebra::Blas
 
     cblas_ctrsv(order, uplo, trans, diag, n, a, lda, x, incx);
   }
-  static inline void
+  inline void
   trsv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const enum CBLAS_TRANSPOSE trans,
@@ -372,7 +372,7 @@ namespace LinearAlgebra::Blas
   //================
   // CAVEAT: blas only provides float, double
   //
-  static inline void
+  inline void
   symv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const std::size_t n,
@@ -389,7 +389,7 @@ namespace LinearAlgebra::Blas
 
     cblas_ssymv(order, uplo, n, alpha, a, lda, x, incx, beta, y, incy);
   }
-  static inline void
+  inline void
   symv(const enum CBLAS_ORDER order,
        const enum CBLAS_UPLO uplo,
        const std::size_t n,
@@ -410,7 +410,7 @@ namespace LinearAlgebra::Blas
   // Xgemv: y=α.M.x+βy
   //================
   //
-  static inline void
+  inline void
   gemv(const enum CBLAS_ORDER order,
        const enum CBLAS_TRANSPOSE trans,
        const std::size_t m,
@@ -428,7 +428,7 @@ namespace LinearAlgebra::Blas
 
     cblas_sgemv(order, trans, m, n, alpha, a, lda, x, incx, beta, y, incy);
   }
-  static inline void
+  inline void
   gemv(const enum CBLAS_ORDER order,
        const enum CBLAS_TRANSPOSE trans,
        const std::size_t m,
@@ -446,7 +446,7 @@ namespace LinearAlgebra::Blas
 
     cblas_dgemv(order, trans, m, n, alpha, a, lda, x, incx, beta, y, incy);
   }
-  static inline void
+  inline void
   gemv(const enum CBLAS_ORDER order,
        const enum CBLAS_TRANSPOSE trans,
        const std::size_t m,
@@ -464,7 +464,7 @@ namespace LinearAlgebra::Blas
 
     cblas_cgemv(order, trans, m, n, &alpha, a, lda, x, incx, &beta, y, incy);
   }
-  static inline void
+  inline void
   gemv(const enum CBLAS_ORDER order,
        const enum CBLAS_TRANSPOSE trans,
        const std::size_t m,
@@ -502,7 +502,7 @@ namespace LinearAlgebra::Blas
   //==== _gemm ====
   //
 
-  static inline void
+  inline void
   gemm(const enum CBLAS_ORDER Order,
        const enum CBLAS_TRANSPOSE TransA,
        const enum CBLAS_TRANSPOSE TransB,
@@ -523,7 +523,7 @@ namespace LinearAlgebra::Blas
     cblas_sgemm(Order, TransA, TransB, M, N, K, alpha, A, lda, B, ldb, beta, C, ldc);
   }
 
-  static inline void
+  inline void
   gemm(const enum CBLAS_ORDER Order,
        const enum CBLAS_TRANSPOSE TransA,
        const enum CBLAS_TRANSPOSE TransB,
@@ -544,7 +544,7 @@ namespace LinearAlgebra::Blas
     cblas_dgemm(Order, TransA, TransB, M, N, K, alpha, A, lda, B, ldb, beta, C, ldc);
   }
 
-  static inline void
+  inline void
   gemm(const enum CBLAS_ORDER Order,
        const enum CBLAS_TRANSPOSE TransA,
        const enum CBLAS_TRANSPOSE TransB,
@@ -565,7 +565,7 @@ namespace LinearAlgebra::Blas
     cblas_cgemm(Order, TransA, TransB, M, N, K, &alpha, A, lda, B, ldb, &beta, C, ldc);
   }
 
-  static inline void
+  inline void
   gemm(const enum CBLAS_ORDER Order,
        const enum CBLAS_TRANSPOSE TransA,
        const enum CBLAS_TRANSPOSE TransB,
@@ -592,7 +592,7 @@ namespace LinearAlgebra::Blas
   // or
   // C := alpha*A'*A + beta*C,
   //
-  static inline void
+  inline void
   syrk(const enum CBLAS_ORDER Order,
        const enum CBLAS_UPLO Uplo,
        const enum CBLAS_TRANSPOSE Trans,
@@ -609,7 +609,7 @@ namespace LinearAlgebra::Blas
 
     cblas_ssyrk(Order, Uplo, Trans, N, K, alpha, A, lda, beta, C, ldc);
   }
-  static inline void
+  inline void
   syrk(const enum CBLAS_ORDER Order,
        const enum CBLAS_UPLO Uplo,
        const enum CBLAS_TRANSPOSE Trans,
@@ -626,7 +626,7 @@ namespace LinearAlgebra::Blas
 
     cblas_dsyrk(Order, Uplo, Trans, N, K, alpha, A, lda, beta, C, ldc);
   }
-  static inline void
+  inline void
   syrk(const enum CBLAS_ORDER Order,
        const enum CBLAS_UPLO Uplo,
        const enum CBLAS_TRANSPOSE Trans,
@@ -643,7 +643,7 @@ namespace LinearAlgebra::Blas
 
     cblas_csyrk(Order, Uplo, Trans, N, K, &alpha, A, lda, &beta, C, ldc);
   }
-  static inline void
+  inline void
   syrk(const enum CBLAS_ORDER Order,
        const enum CBLAS_UPLO Uplo,
        const enum CBLAS_TRANSPOSE Trans,

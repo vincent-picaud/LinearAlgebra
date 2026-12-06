@@ -26,7 +26,7 @@ namespace LinearAlgebra
     // Every object that does not inherit from =MetaExpr_Crtp= is
     // considered as a final node. The recursion is stopped.
     template <typename T>
-    static inline std::enable_if_t<not Is_Crtp_Interface_Of<MetaExpr_Crtp, T>::value,
+    inline std::enable_if_t<not Is_Crtp_Interface_Of<MetaExpr_Crtp, T>::value,
                                    std::tuple<const T&>>
     from_metaexpr_to_reverse_Polish_tuple(const T& t) noexcept
     {
@@ -41,7 +41,7 @@ namespace LinearAlgebra
     // recursive call is performed from =arg=.
     //
     template <typename IMPL>
-    static inline auto
+    inline auto
     from_metaexpr_to_reverse_Polish_tuple(
         const MetaExpr_UnaryOp_Crtp<IMPL>& expression_tree) noexcept
     {
@@ -57,7 +57,7 @@ namespace LinearAlgebra
     // recursive call is performed from =arg1= then from =arg2=.
     //
     template <typename IMPL>
-    static inline auto
+    inline auto
     from_metaexpr_to_reverse_Polish_tuple(
         const MetaExpr_BinaryOp_Crtp<IMPL>& expression_tree) noexcept
     {
@@ -78,7 +78,7 @@ namespace LinearAlgebra
     //         And this was our motivation to do so (we have
     //         introduced XXX and XXX for this reason).
     template <typename DEST_IMPL, typename... ARGS>
-    static inline auto
+    inline auto
     call_assign_from_reverse_Polish(VMT_Crtp<DEST_IMPL>& dest,
                                     const std::tuple<ARGS...>& args_as_tuple)
     {
@@ -93,7 +93,7 @@ namespace LinearAlgebra
     // store the result into the =dest= argument.
     //
     template <typename DEST_IMPL, typename SRC_IMPL>
-    static inline auto
+    inline auto
     call_assign_from_MetaExpr(VMT_Crtp<DEST_IMPL>& dest, const MetaExpr_Crtp<SRC_IMPL>& metaExpr)
     {
       return call_assign_from_reverse_Polish(

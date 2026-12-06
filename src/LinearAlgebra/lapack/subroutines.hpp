@@ -32,7 +32,7 @@ namespace LinearAlgebra::Lapack
   //================================================================
   // CAVEAT: inplace!
   //
-  static inline lapack_int
+  inline lapack_int
   gels(const Lapack_Order_Enum matrix_layout,
        const Lapack_Transpose_Enum trans,
        lapack_int m,
@@ -45,7 +45,7 @@ namespace LinearAlgebra::Lapack
   {
     return LAPACKE_sgels(matrix_layout, trans, m, n, nrhs, a, lda, b, ldb);
   }
-  static inline lapack_int
+  inline lapack_int
   gels(const Lapack_Order_Enum matrix_layout,
        const Lapack_Transpose_Enum trans,
        lapack_int m,
@@ -59,7 +59,7 @@ namespace LinearAlgebra::Lapack
     return LAPACKE_dgels(matrix_layout, trans, m, n, nrhs, a, lda, b, ldb);
   }
 
-  static inline lapack_int
+  inline lapack_int
   gels(const Lapack_Order_Enum matrix_layout,
        const Lapack_Transpose_Enum trans,
        lapack_int m,
@@ -72,7 +72,7 @@ namespace LinearAlgebra::Lapack
   {
     return LAPACKE_cgels(matrix_layout, trans, m, n, nrhs, a, lda, b, ldb);
   }
-  static inline lapack_int
+  inline lapack_int
   gels(const Lapack_Order_Enum matrix_layout,
        const Lapack_Transpose_Enum trans,
        lapack_int m,
@@ -89,7 +89,7 @@ namespace LinearAlgebra::Lapack
   // potrf L.L^H or U^H.U Cholesky Factorization
   //================================================================
   //
-  static inline lapack_int
+  inline lapack_int
   potrf(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -98,7 +98,7 @@ namespace LinearAlgebra::Lapack
   {
     return LAPACKE_spotrf2(matrix_layout, uplo, n, a, lda);
   }
-  static inline lapack_int
+  inline lapack_int
   potrf(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -107,7 +107,7 @@ namespace LinearAlgebra::Lapack
   {
     return LAPACKE_dpotrf2(matrix_layout, uplo, n, a, lda);
   }
-  static inline lapack_int
+  inline lapack_int
   potrf(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -116,7 +116,7 @@ namespace LinearAlgebra::Lapack
   {
     return LAPACKE_cpotrf2(matrix_layout, uplo, n, a, lda);
   }
-  static inline lapack_int
+  inline lapack_int
   potrf(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -134,7 +134,7 @@ namespace LinearAlgebra::Lapack
   //================================================================
   //
 
-  static inline lapack_int
+  inline lapack_int
   potrs(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -147,7 +147,7 @@ namespace LinearAlgebra::Lapack
     return LAPACKE_spotrs(matrix_layout, uplo, n, nrhs, a, lda, b, ldb);
   }
   
-  static inline lapack_int
+  inline lapack_int
   potrs(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -160,7 +160,7 @@ namespace LinearAlgebra::Lapack
     return LAPACKE_dpotrs(matrix_layout, uplo, n, nrhs, a, lda, b, ldb);
   }
 
-  static inline lapack_int
+  inline lapack_int
   potrs(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -173,7 +173,7 @@ namespace LinearAlgebra::Lapack
     return LAPACKE_cpotrs(matrix_layout, uplo, n, nrhs, a, lda, b, ldb);
   }
 
-  static inline lapack_int
+  inline lapack_int
   potrs(const Lapack_Order_Enum matrix_layout,
         const Lapack_UpLo_Enum uplo,
         const std::size_t n,
@@ -197,7 +197,7 @@ namespace LinearAlgebra::Lapack
   //
   //================================================================
   //
-  static inline lapack_int
+  inline lapack_int
   posv(const Lapack_Order_Enum matrix_layout,
        const Lapack_UpLo_Enum uplo,
        const std::size_t n,
@@ -209,7 +209,7 @@ namespace LinearAlgebra::Lapack
   {
     return LAPACKE_sposv(matrix_layout, uplo, n, nrhs, a, lda, b, ldb);
   }
-  static inline lapack_int
+  inline lapack_int
   posv(const Lapack_Order_Enum matrix_layout,
        const Lapack_UpLo_Enum uplo,
        const std::size_t n,
@@ -222,7 +222,7 @@ namespace LinearAlgebra::Lapack
     return LAPACKE_dposv(matrix_layout, uplo, n, nrhs, a, lda, b, ldb);
   }
 
-  static inline lapack_int
+  inline lapack_int
   posv(const Lapack_Order_Enum matrix_layout,
        const Lapack_UpLo_Enum uplo,
        const std::size_t n,
@@ -235,7 +235,7 @@ namespace LinearAlgebra::Lapack
     return LAPACKE_cposv(matrix_layout, uplo, n, nrhs, a, lda, b, ldb);
   }
 
-  static inline lapack_int
+  inline lapack_int
   posv(const Lapack_Order_Enum matrix_layout,
        const Lapack_UpLo_Enum uplo,
        const std::size_t n,

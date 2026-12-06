@@ -31,7 +31,6 @@ include(GNUInstallDirs)
 #
 option(LINEARALGEBRA_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(LINEARALGEBRA_BUILD_EXAMPLES "Build the examples and the sandbox" ${PROJECT_IS_TOP_LEVEL})
-option(LINEARALGEBRA_BUILD_DOC "Add the 'doc' target (needs doxygen)" ${PROJECT_IS_TOP_LEVEL})
 
 add_subdirectory(src)
 
@@ -45,6 +44,3 @@ if(LINEARALGEBRA_BUILD_EXAMPLES)
   add_subdirectory(sandbox)
 endif()
 
-if(LINEARALGEBRA_BUILD_DOC)
-  add_subdirectory(docs)
-endif()

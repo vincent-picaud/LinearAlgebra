@@ -1,10 +1,4 @@
-/** 
-    Defines \f$ x_0 = \alpha x_1 \f$ pattern
-
-    @file
-    @ingroup Group_Vector_Patterns
-    @ingroup Group_Matrix_Patterns
-*/
+// Defines the x_0 = alpha x_1 pattern
 #pragma once
 
 #include "LinearAlgebra/expr/X_eq_aX/matrix.hpp"
@@ -14,9 +8,7 @@
 
 namespace LinearAlgebra
 {
-  /** 
-      Master \f$ X_0 = \alpha X_1 \f$
-   */
+  // Master X_0 = alpha X_1
   template <typename X0_TYPE, typename ALPHA_IMPL, typename X1_TYPE>
   void
   assign(VMT_Crtp<X0_TYPE>& X0,

@@ -1,12 +1,6 @@
-/**
-   Header to include to use the default dense vector
-
-   @file
-   @ingroup Group_Vector
-
-   It also includes the most common @ref Group_Vector_Patterns "vector
-   patterns" and functions
-*/
+// Header to include to use the default dense vector
+//
+// It also includes the most common vector patterns and functions
 
 #pragma once
 

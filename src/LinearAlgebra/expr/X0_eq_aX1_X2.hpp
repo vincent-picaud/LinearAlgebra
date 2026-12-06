@@ -1,14 +1,8 @@
-/** 
-    Defines \f$ x_0 = \alpha x_1 + x_2 \f$ pattern
-
-    @file
-    @ingroup Group_Vector_Patterns 
-    @ingroup Group_Matrix_Patterns
-
-    Other ways of writing it (x_2 + alpha x_1, x_2 - alpha x_1,
-    x_1 - x_2...) reach it through their canonical form: see
-    canonical_form.hpp.
-*/
+// Defines the x_0 = alpha x_1 + x_2 pattern
+//
+// Other ways of writing it (x_2 + alpha x_1, x_2 - alpha x_1,
+// x_1 - x_2...) reach it through their canonical form: see
+// canonical_form.hpp.
 #pragma once
 
 #include "LinearAlgebra/expr/X0_eq_aX1_X2/matrix.hpp"
@@ -18,8 +12,7 @@
 
 namespace LinearAlgebra
 {
-  /** Master \f$ x_0 = \alpha x_1 + x_2 \f$
-   */
+  // Master x_0 = alpha x_1 + x_2
   template <typename X0_IMPL, typename ALPHA_IMPL, typename X1_IMPL, typename X2_IMPL>
   void
   assign(VMT_Crtp<X0_IMPL>& X0,
@@ -35,9 +28,8 @@ namespace LinearAlgebra
     assign(Expr_Selector<>(), X0.impl(), _plus_, _product_, alpha.impl(), X1.impl(), X2.impl());
   }
 
-  /** Canonical form of \f$ x_0 = \alpha x_1 + x_2 \f$, that is
-      \f$ x_0 = \alpha x_1 + 1 x_2 \f$ (see canonical_form.hpp)
-   */
+  // Canonical form of x_0 = alpha x_1 + x_2, that is
+  // x_0 = alpha x_1 + 1 x_2 (see canonical_form.hpp)
   template <typename X0_IMPL, typename ALPHA_IMPL, typename X1_IMPL, typename X2_IMPL>
   void
   assign(VMT_Crtp<X0_IMPL>& X0,

@@ -62,8 +62,7 @@ build systems are kept in sync and build the same targets.
   =libblas-dev=, or OpenBLAS...). Only the standard CBLAS interface is
   used,
 - optional: LAPACKE (=lapacke.h= + =liblapacke=, Debian package
-  =liblapacke-dev=),
-- optional: Doxygen (and Graphviz =dot=) for the documentation.
+  =liblapacke-dev=).
 
 The tests use [[https://github.com/google/googletest][googletest]] 1.18.0, downloaded at configuration time
 (Meson wrap or CMake =FetchContent=).
@@ -94,13 +93,10 @@ Notes:
 - the library is static by default; use =-DBUILD_SHARED_LIBS=ON= for a
   shared one,
 - options (=ON= by default when LinearAlgebra is the top-level
-  project): =LINEARALGEBRA_BUILD_TESTS=,
-  =LINEARALGEBRA_BUILD_EXAMPLES= (examples and sandbox) and
-  =LINEARALGEBRA_BUILD_DOC= (=doc= target),
+  project): =LINEARALGEBRA_BUILD_TESTS= and
+  =LINEARALGEBRA_BUILD_EXAMPLES= (examples and sandbox),
 - ctest test names are =<directory>/<name>=, for instance
-  =expr/v_eq_aMv_bv=,
-- documentation: =cmake --build build-cmake --target doc=, the result
-  is in =build-cmake/docs/docs/index.html=.
+  =expr/v_eq_aMv_bv=.
 
 ** Using LinearAlgebra from another CMake project
 

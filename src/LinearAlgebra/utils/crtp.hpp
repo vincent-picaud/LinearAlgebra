@@ -12,7 +12,7 @@ namespace LinearAlgebra
   using Crtp_Find_Impl = SUPERCLASS<
       std::conditional_t<std::is_same_v<IMPL, Crtp_Final_Impl>, THIS<Crtp_Final_Impl>, IMPL>>;
 
-  //! @brief Crtp_Type_Traits
+  // Crtp_Type_Traits
   template <typename IMPL>
   struct Crtp_Type_Traits;
 

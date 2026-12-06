@@ -1,9 +1,4 @@
-/**
-   Includes all know matrix patterns
-
-   @file
-   @internal
-*/
+// Includes all known matrix patterns
 #pragma once
 
 #include "LinearAlgebra/expr/M_eq_aMM_bM.hpp"

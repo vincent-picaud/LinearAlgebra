@@ -12,6 +12,7 @@
 #include <complex>
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 namespace LinearAlgebra
 {
@@ -44,14 +45,17 @@ namespace LinearAlgebra
   //================================================================
   //
 
+  // CAVEAT: only for scalars (see the same note in norm_2.hpp): an
+  //         unconstrained T would also match vectors and matrices.
+  //
   template <typename T>
   auto
-  norm_inf(const T& alpha) -> decltype(std::abs(alpha))
+  norm_inf(const T& alpha) -> std::enable_if_t<std::is_arithmetic_v<T>, decltype(std::abs(alpha))>
   {
-    using std::abs;
-    
     return std::abs(alpha);
   }
+  // Note: |re|+|im|, the Blas convention (see i?amax)
+  //
   template <typename T>
   auto
   norm_inf(const std::complex<T>& alpha)

@@ -63,15 +63,21 @@ namespace LinearAlgebra
 
   template <typename IMPL>
   auto
-  squared_norm_2(const Expr_Selector<Expr_Selector_Enum::Blas> sel,  //
-                 const Dense_Vector_Crtp<IMPL>& VMT                  //
-                 ) -> decltype(norm_2(sel, VMT))
+  squared_norm_2(const Expr_Selector<Expr_Selector_Enum::Blas>,  //
+                 const Dense_Vector_Crtp<IMPL>& VMT              //
+                 ) -> decltype(Blas::nrm2(VMT.size(), VMT.data(), VMT.increment()))
   {
+    // CAVEAT: the return type must not be decltype(norm_2(sel, VMT)):
+    //         as Expr_Selector<Blas> derives from Expr_Selector<Generic>,
+    //         it would also match the Generic norm_2 (non Blas scalar
+    //         types), whose auto return type deduction calls back
+    //         squared_norm_2 (recursion, -Wsfinae-incomplete).
+    //
     DEBUG_SET_SELECTED(Expr_Selector_Enum::Blas);
 
-    using std::pow;
+    const auto norm = Blas::nrm2(VMT.size(), VMT.data(), VMT.increment());
 
-    return pow(norm_2(sel, VMT), 2);
+    return norm * norm;
   }
 #endif
 

@@ -33,3 +33,26 @@ TEST(norm_inf, vector_blas_complex)
   // DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
   //                (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 }
+
+TEST(norm_inf, scalar)
+{
+  EXPECT_TRUE((std::is_same_v<int, decltype(norm_inf(-3))>));
+  EXPECT_TRUE((std::is_same_v<float, decltype(norm_inf(-3.f))>));
+  EXPECT_TRUE((std::is_same_v<float, decltype(norm_inf(std::complex<float>(3, -4)))>));
+
+  EXPECT_EQ(norm_inf(-3), 3);
+  EXPECT_EQ(norm_inf(-3.f), 3.f);
+  // Blas convention: |re|+|im|
+  EXPECT_EQ(norm_inf(std::complex<float>(3, -4)), 7.f);
+}
+
+TEST(norm_inf, vector_mixed_signs)
+{
+  Tiny_Vector<int, 3> V;
+  V[0] = 1;
+  V[1] = -5;
+  V[2] = 3;
+
+  EXPECT_TRUE((std::is_same_v<int, decltype(norm_inf(V))>));
+  EXPECT_EQ(norm_inf(V), 5);
+}

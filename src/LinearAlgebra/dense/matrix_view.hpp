@@ -497,7 +497,7 @@ namespace LinearAlgebra
   //
   template <typename IMPL>
   auto
-  create_matrix_view_Hermitian(Dense_Matrix_Crtp<IMPL>& matrix)
+  create_matrix_view_hermitian(Dense_Matrix_Crtp<IMPL>& matrix)
   {
     return create_matrix_view(
         matrix,
@@ -508,7 +508,7 @@ namespace LinearAlgebra
   // const version
   template <typename IMPL>
   auto
-  create_matrix_view_Hermitian(const Dense_Matrix_Crtp<IMPL>& matrix)
+  create_matrix_view_hermitian(const Dense_Matrix_Crtp<IMPL>& matrix)
   {
     return create_matrix_view(
         matrix,

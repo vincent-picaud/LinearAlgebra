@@ -430,5 +430,5 @@ TEST(Matrix_View, structured_views)
   check_structured_view<S::Unit_Triangular, K::Upper_Strict>(
       CREATE(create_matrix_view_unit_upper_triangular));
   check_structured_view<S::Symmetric, K::Lower>(CREATE(create_matrix_view_symmetric));
-  check_structured_view<S::Hermitian, K::Lower>(CREATE(create_matrix_view_Hermitian));
+  check_structured_view<S::Hermitian, K::Lower>(CREATE(create_matrix_view_hermitian));
 }

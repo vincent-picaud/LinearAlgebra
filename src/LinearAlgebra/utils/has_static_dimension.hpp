@@ -29,7 +29,7 @@ namespace LinearAlgebra
   //
   // Default = false
   //
-  template <typename IMPL, typename ENABLE = void>
+  template <typename IMPL>
   struct Has_Static_Dimension : std::false_type
   {
   };
@@ -37,8 +37,8 @@ namespace LinearAlgebra
   //
   // Vector
   //
-  template <typename IMPL>
-  struct Has_Static_Dimension<IMPL, std::enable_if_t<Is_Crtp_Interface_Of_v<Vector_Crtp, IMPL>>>
+  template <Crtp_Interface_Of<Vector_Crtp> IMPL>
+  struct Has_Static_Dimension<IMPL>
       : std::conditional_t<
             Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::size_type>,
             std::true_type,
@@ -49,8 +49,8 @@ namespace LinearAlgebra
   //
   // Matrix
   //
-  template <typename IMPL>
-  struct Has_Static_Dimension<IMPL, std::enable_if_t<Is_Crtp_Interface_Of_v<Matrix_Crtp, IMPL>>>
+  template <Crtp_Interface_Of<Matrix_Crtp> IMPL>
+  struct Has_Static_Dimension<IMPL>
       : std::conditional_t<
             Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::I_size_type> and
                 Is_Std_Integral_Constant_Of_Type_v<std::size_t, typename IMPL::J_size_type>,

@@ -83,3 +83,48 @@ TEST(Blas_Subroutines_Dense, trmv_symv_constraints)
   // Blas symv only exists for float and double
   EXPECT_FALSE(can_symv(Z(1), _identity_, S_z, x_z, Z(0), y_z));
 }
+
+TEST(Blas_Subroutines_Dense, support_traits)
+{
+  // UpLo: needs a matrix with an Upper/Lower storage mask
+  EXPECT_TRUE(Blas::Support_CBlas_UpLo_v<Lower_Triangular_Matrix<double>>);
+  EXPECT_TRUE(Blas::Support_CBlas_UpLo_v<Symmetric_Matrix<double>>);
+  EXPECT_FALSE(Blas::Support_CBlas_UpLo_v<Matrix<double>>);
+  EXPECT_FALSE(Blas::Support_CBlas_UpLo_v<double>);
+  EXPECT_EQ(Blas::To_CBlas_UpLo_v<Lower_Triangular_Matrix<double>>, CblasLower);
+
+  // Diag: needs a (unit) triangular matrix
+  EXPECT_TRUE(Blas::Support_CBlas_Diag_v<Lower_Triangular_Matrix<double>>);
+  EXPECT_FALSE(Blas::Support_CBlas_Diag_v<Symmetric_Matrix<double>>);
+  EXPECT_FALSE(Blas::Support_CBlas_Diag_v<Matrix<double>>);
+  EXPECT_EQ(Blas::To_CBlas_Diag_v<Lower_Triangular_Matrix<double>>, CblasNonUnit);
+
+  // Transpose: conj(M) alone has no standard CBLAS counterpart
+  EXPECT_TRUE(Blas::Support_CBlas_Transpose_v<Matrix_Unary_Op_Enum::Identity>);
+  EXPECT_TRUE(Blas::Support_CBlas_Transpose_v<Matrix_Unary_Op_Enum::TransConj>);
+  EXPECT_FALSE(Blas::Support_CBlas_Transpose_v<Matrix_Unary_Op_Enum::Conjugate>);
+}
+
+TEST(Blas_Subroutines_Dense, matrix_predicates)
+{
+  EXPECT_TRUE(Is_Full_Matrix_v<Matrix<double>>);
+  EXPECT_FALSE(Is_Full_Matrix_v<Symmetric_Matrix<double>>);
+  EXPECT_TRUE(Is_Symmetric_Matrix_v<Symmetric_Matrix<double>>);
+  EXPECT_TRUE(Is_Triangular_Matrix_v<Lower_Triangular_Matrix<double>>);
+  EXPECT_TRUE(Is_Lower_Matrix_Storage_v<Lower_Triangular_Matrix<double>>);
+  EXPECT_FALSE(Is_Upper_Matrix_Storage_v<Lower_Triangular_Matrix<double>>);
+
+  // not a matrix: false, without compilation error
+  EXPECT_FALSE(Is_Full_Matrix_v<double>);
+  EXPECT_FALSE(Is_Full_Matrix_v<Vector<double>>);
+  EXPECT_FALSE(Is_Lower_Matrix_Storage_v<int>);
+
+  // type trait versions
+  EXPECT_TRUE(Is_Full_Matrix<Matrix<double>>::value);
+  EXPECT_FALSE(Is_Full_Matrix<double>::value);
+
+  // Crtp_Interface_Of
+  EXPECT_TRUE((Crtp_Interface_Of<Matrix<double>, Dense_Matrix_Crtp>));
+  EXPECT_FALSE((Crtp_Interface_Of<Vector<double>, Dense_Matrix_Crtp>));
+  EXPECT_FALSE((Crtp_Interface_Of<double, Dense_Matrix_Crtp>));
+}

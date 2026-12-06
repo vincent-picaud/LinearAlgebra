@@ -13,13 +13,12 @@
 #include "LinearAlgebra/dense/matrix_crtp_fwd.hpp"
 #include "LinearAlgebra/dense/matrix_storage_mask_enum.hpp"
 #include "LinearAlgebra/utils/crtp.hpp"
-#include "LinearAlgebra/utils/is_complete.hpp"
 
 namespace LinearAlgebra
 {
   namespace Blas
   {
-    template <typename T, typename ENABLE = void>
+    template <typename T>
     struct To_CBlas_UpLo;
 
     //================================================================
@@ -54,21 +53,13 @@ namespace LinearAlgebra
     //
     // Now specializations using Matrix Type
     //
-    template <typename T>
-    struct To_CBlas_UpLo<
-        T,
-        std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                         // NOTE: Is_Complete etc.. is mandatory
-                         //       You can try to comment it and see
-                         //       the result in to_blas_uplo.cpp
-                         //       file:
-                         //
-                         // The test:
-                         // Is_Complete_v<To_Blas_UpLo<Matrix<double>>
-                         // does NOT work anymore
-                         //
-                         Is_Complete_v<To_CBlas_UpLo<typename T::matrix_storage_mask_type>>>>
-        : To_CBlas_UpLo<typename T::matrix_storage_mask_type>
+    // Note: the requires-clause makes To_CBlas_UpLo<T> incomplete (hence
+    //       Support_CBlas_UpLo_v<T> false) when the
+    //       storage mask of the matrix T is not supported.
+    //
+    template <Crtp_Interface_Of<Dense_Matrix_Crtp> T>
+      requires requires { To_CBlas_UpLo<typename T::matrix_storage_mask_type>::value; }
+    struct To_CBlas_UpLo<T> : To_CBlas_UpLo<typename T::matrix_storage_mask_type>
     {
     };
 
@@ -80,7 +71,7 @@ namespace LinearAlgebra
     constexpr auto To_CBlas_UpLo_v = To_CBlas_UpLo<T>::value;
 
     template <typename T>
-    constexpr auto Support_CBlas_UpLo_v = Is_Complete_v<To_CBlas_UpLo<T>>;
+    constexpr bool Support_CBlas_UpLo_v = requires { To_CBlas_UpLo<T>::value; };
 
   }  // namespace Blas
 }  // namespace LinearAlgebra

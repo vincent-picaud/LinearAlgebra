@@ -26,8 +26,8 @@ namespace LinearAlgebra
     // Every object that does not inherit from =MetaExpr_Crtp= is
     // considered as a final node. The recursion is stopped.
     template <typename T>
-    inline std::enable_if_t<not Is_Crtp_Interface_Of<MetaExpr_Crtp, T>::value,
-                                   std::tuple<const T&>>
+      requires(not Crtp_Interface_Of<T, MetaExpr_Crtp>)
+    inline std::tuple<const T&>
     from_metaexpr_to_reverse_Polish_tuple(const T& t) noexcept
     {
       return {t};

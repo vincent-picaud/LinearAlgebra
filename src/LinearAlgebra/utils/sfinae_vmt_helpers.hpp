@@ -1,4 +1,10 @@
-// A collection of compile-time predicate, mostly used in SFINAE
+// A collection of compile-time predicates on dense matrix types
+//
+// Each predicate exists in two forms: a bool variable Is_XXX_v<T>,
+// to use in requires-clauses, and a type trait Is_XXX<T> (kept for
+// backward compatibility). Both are false for a type that is not a
+// dense matrix.
+//
 #pragma once
 
 #include "LinearAlgebra/dense/matrix_crtp_fwd.hpp"
@@ -7,192 +13,105 @@
 #include "LinearAlgebra/dense/matrix_special_structure_enum.hpp"
 #include "LinearAlgebra/dense/matrix_storage_mask_enum.hpp"
 
+#include <type_traits>
+
 namespace LinearAlgebra
 {
   //////////////////////////////////////////////////////////////////
+  // Generic tests
+  //////////////////////////////////////////////////////////////////
   //
+  template <typename T, Matrix_Storage_Mask_Enum MASK>
+  constexpr bool Has_Matrix_Storage_Mask_v = false;
+
+  template <Crtp_Interface_Of<Dense_Matrix_Crtp> T, Matrix_Storage_Mask_Enum MASK>
+  constexpr bool Has_Matrix_Storage_Mask_v<T, MASK> = (T::matrix_storage_mask_type::value == MASK);
+
+  template <typename T, Matrix_Special_Structure_Enum STRUCTURE>
+  constexpr bool Has_Matrix_Special_Structure_v = false;
+
+  template <Crtp_Interface_Of<Dense_Matrix_Crtp> T, Matrix_Special_Structure_Enum STRUCTURE>
+  constexpr bool Has_Matrix_Special_Structure_v<T, STRUCTURE> =
+      (T::matrix_special_structure_type::value == STRUCTURE);
+
+  //////////////////////////////////////////////////////////////////
+  // Tests using Matrix_Storage_Mask_Enum
+  //////////////////////////////////////////////////////////////////
+  //
+  template <typename T>
+  constexpr bool Is_Upper_Matrix_Storage_v =
+      Has_Matrix_Storage_Mask_v<T, Matrix_Storage_Mask_Enum::Upper>;
+  template <typename T>
+  struct Is_Upper_Matrix_Storage : std::bool_constant<Is_Upper_Matrix_Storage_v<T>>
+  {
+  };
+
+  template <typename T>
+  constexpr bool Is_Upper_Strict_Matrix_Storage_v =
+      Has_Matrix_Storage_Mask_v<T, Matrix_Storage_Mask_Enum::Upper_Strict>;
+  template <typename T>
+  struct Is_Upper_Strict_Matrix_Storage : std::bool_constant<Is_Upper_Strict_Matrix_Storage_v<T>>
+  {
+  };
+
+  template <typename T>
+  constexpr bool Is_Lower_Matrix_Storage_v =
+      Has_Matrix_Storage_Mask_v<T, Matrix_Storage_Mask_Enum::Lower>;
+  template <typename T>
+  struct Is_Lower_Matrix_Storage : std::bool_constant<Is_Lower_Matrix_Storage_v<T>>
+  {
+  };
+
+  template <typename T>
+  constexpr bool Is_Lower_Strict_Matrix_Storage_v =
+      Has_Matrix_Storage_Mask_v<T, Matrix_Storage_Mask_Enum::Lower_Strict>;
+  template <typename T>
+  struct Is_Lower_Strict_Matrix_Storage : std::bool_constant<Is_Lower_Strict_Matrix_Storage_v<T>>
+  {
+  };
+
+  //////////////////////////////////////////////////////////////////
   // Tests using Matrix_Special_Structure_Enum
-  //
   //////////////////////////////////////////////////////////////////
   //
-  // Note: in the future you can add further specializations if required
-  //
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Upper_Matrix_Storage : std::false_type
+  template <typename T>
+  constexpr bool Is_Full_Matrix_v =
+      Has_Matrix_Special_Structure_v<T, Matrix_Special_Structure_Enum::None>;
+  template <typename T>
+  struct Is_Full_Matrix : std::bool_constant<Is_Full_Matrix_v<T>>
   {
   };
 
   template <typename T>
-  struct Is_Upper_Matrix_Storage<
-      T,
-      std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                       (T::matrix_storage_mask_type::value == Matrix_Storage_Mask_Enum::Upper)>>
-      : std::true_type
+  constexpr bool Is_Symmetric_Matrix_v =
+      Has_Matrix_Special_Structure_v<T, Matrix_Special_Structure_Enum::Symmetric>;
+  template <typename T>
+  struct Is_Symmetric_Matrix : std::bool_constant<Is_Symmetric_Matrix_v<T>>
   {
   };
 
   template <typename T>
-  constexpr bool Is_Upper_Matrix_Storage_v = Is_Upper_Matrix_Storage<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Upper_Strict_Matrix_Storage : std::false_type
+  constexpr bool Is_Hermitian_Matrix_v =
+      Has_Matrix_Special_Structure_v<T, Matrix_Special_Structure_Enum::Hermitian>;
+  template <typename T>
+  struct Is_Hermitian_Matrix : std::bool_constant<Is_Hermitian_Matrix_v<T>>
   {
   };
 
   template <typename T>
-  struct Is_Upper_Strict_Matrix_Storage<
-      T,
-      std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                       (T::matrix_storage_mask_type::value ==
-                        Matrix_Storage_Mask_Enum::Upper_Strict)>> : std::true_type
+  constexpr bool Is_Triangular_Matrix_v =
+      Has_Matrix_Special_Structure_v<T, Matrix_Special_Structure_Enum::Triangular>;
+  template <typename T>
+  struct Is_Triangular_Matrix : std::bool_constant<Is_Triangular_Matrix_v<T>>
   {
   };
 
   template <typename T>
-  constexpr bool Is_Upper_Strict_Matrix_Storage_v = Is_Upper_Strict_Matrix_Storage<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Lower_Matrix_Storage : std::false_type
+  constexpr bool Is_Unit_Triangular_Matrix_v =
+      Has_Matrix_Special_Structure_v<T, Matrix_Special_Structure_Enum::Unit_Triangular>;
+  template <typename T>
+  struct Is_Unit_Triangular_Matrix : std::bool_constant<Is_Unit_Triangular_Matrix_v<T>>
   {
   };
-
-  template <typename T>
-  struct Is_Lower_Matrix_Storage<
-      T,
-      std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                       (T::matrix_storage_mask_type::value == Matrix_Storage_Mask_Enum::Lower)>>
-      : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Lower_Matrix_Storage_v = Is_Lower_Matrix_Storage<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Lower_Strict_Matrix_Storage : std::false_type
-  {
-  };
-
-  template <typename T>
-  struct Is_Lower_Strict_Matrix_Storage<
-      T,
-      std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                       (T::matrix_storage_mask_type::value ==
-                        Matrix_Storage_Mask_Enum::Lower_Strict)>> : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Lower_Strict_Matrix_Storage_v = Is_Lower_Strict_Matrix_Storage<T>::value;
-
-  //////////////////////////////////////////////////////////////////
-  //
-  // Tests using Matrix_Special_Structure_Enum
-  //
-  //////////////////////////////////////////////////////////////////
-  //
-  // Note: in the future you can add further specializations if required
-  //
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Full_Matrix : std::false_type
-  {
-  };
-
-  template <typename T>
-  struct Is_Full_Matrix<T,
-                        std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                                         (T::matrix_special_structure_type::value ==
-                                          Matrix_Special_Structure_Enum::None)>> : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Full_Matrix_v = Is_Full_Matrix<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Symmetric_Matrix : std::false_type
-  {
-  };
-
-  template <typename T>
-  struct Is_Symmetric_Matrix<T,
-                             std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                                              (T::matrix_special_structure_type::value ==
-                                               Matrix_Special_Structure_Enum::Symmetric)>>
-      : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Symmetric_Matrix_v = Is_Symmetric_Matrix<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Hermitian_Matrix : std::false_type
-  {
-  };
-
-  template <typename T>
-  struct Is_Hermitian_Matrix<T,
-                             std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                                              (T::matrix_special_structure_type::value ==
-                                               Matrix_Special_Structure_Enum::Hermitian)>>
-      : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Hermitian_Matrix_v = Is_Hermitian_Matrix<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Triangular_Matrix : std::false_type
-  {
-  };
-
-  template <typename T>
-  struct Is_Triangular_Matrix<T,
-                              std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                                               (T::matrix_special_structure_type::value ==
-                                                Matrix_Special_Structure_Enum::Triangular)>>
-      : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Triangular_Matrix_v = Is_Triangular_Matrix<T>::value;
-
-  //----------------------------------------------------------------
-
-  template <typename T, typename ENABLE = void>
-  struct Is_Unit_Triangular_Matrix : std::false_type
-  {
-  };
-
-  template <typename T>
-  struct Is_Unit_Triangular_Matrix<
-      T,
-      std::enable_if_t<Is_Crtp_Interface_Of_v<Dense_Matrix_Crtp, T> and
-                       (T::matrix_special_structure_type::value ==
-                        Matrix_Special_Structure_Enum::Unit_Triangular)>> : std::true_type
-  {
-  };
-
-  template <typename T>
-  constexpr bool Is_Unit_Triangular_Matrix_v = Is_Unit_Triangular_Matrix<T>::value;
 
 }  // namespace LinearAlgebra

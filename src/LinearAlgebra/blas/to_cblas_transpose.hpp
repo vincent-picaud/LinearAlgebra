@@ -11,7 +11,6 @@
 #endif
 
 #include "LinearAlgebra/expr/expr_tags.hpp"  // for _matrix_unary_op_t_<Matrix_Unary_Op_Enum::XXX>
-#include "LinearAlgebra/utils/is_complete.hpp"
 
 namespace LinearAlgebra
 {
@@ -50,7 +49,7 @@ namespace LinearAlgebra
     constexpr auto To_CBlas_Transpose_v = To_CBlas_Transpose<OP_M>::value;
 
     template <Matrix_Unary_Op_Enum OP_M>
-    constexpr auto Support_CBlas_Transpose_v = Is_Complete_v<To_CBlas_Transpose<OP_M>>;
+    constexpr bool Support_CBlas_Transpose_v = requires { To_CBlas_Transpose<OP_M>::value; };
 
   }  // namespace Blas
 }  // namespace LinearAlgebra

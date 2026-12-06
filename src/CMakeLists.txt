@@ -97,7 +97,7 @@ set(has_lapack ${has_lapack} PARENT_SCOPE)
 add_library(LinearAlgebra ${LA_SRC_DIR}/expr/expr_debug.cpp)
 add_library(LinearAlgebra::LinearAlgebra ALIAS LinearAlgebra)
 
-target_compile_features(LinearAlgebra PUBLIC cxx_std_17)
+target_compile_features(LinearAlgebra PUBLIC cxx_std_20)
 
 target_include_directories(LinearAlgebra PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

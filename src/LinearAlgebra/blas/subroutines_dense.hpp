@@ -11,6 +11,7 @@
 #include <cblas.h>
 #include "LinearAlgebra/blas/blas.hpp"
 
+#include "LinearAlgebra/blas/is_cblas_supported_scalar.hpp"
 #include "LinearAlgebra/blas/subroutines.hpp"
 #include "LinearAlgebra/blas/to_cblas_diag.hpp"
 #include "LinearAlgebra/blas/to_cblas_transpose.hpp"
@@ -23,12 +24,46 @@
 
 #include "LinearAlgebra/dense/vector_crtp.hpp"
 #include "LinearAlgebra/expr/expr_tags.hpp"
-#include "LinearAlgebra/utils/always.hpp"
+#include "LinearAlgebra/utils/all_same_type.hpp"
 #include "LinearAlgebra/utils/element_type.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
 
+#include <concepts>
+
 namespace LinearAlgebra::Blas
 {
+  //////////////////////////////////////////////////////////////////
+  // Constraints
+  //////////////////////////////////////////////////////////////////
+  //
+  // A Blas subroutine is called with dense objects that all share the
+  // same element type T, Blas providing the subroutine for T. The
+  // object it writes to must give a mutable data() pointer (this is
+  // not the case of a const view).
+  //
+  // Note: a requires-clause is a conjunction evaluated from left to
+  //       right that stops at the first unsatisfied constraint. Hence
+  //       To_CBlas_UpLo_v<M_IMPL> (by example) is only used in the
+  //       function body, once Support_CBlas_UpLo_v<M_IMPL> has been
+  //       checked: no more hard error, as it was the case in C++17
+  //       with enable_if.
+  //
+  template <typename... IMPL>
+  concept Blas_Same_Element_Type = All_Same_Type_v<Element_Type_t<IMPL>...>;
+
+  // Blas subroutines with S, D, C, Z prefixes
+  template <typename IMPL>
+  concept Blas_Scalar = Is_CBlas_Supported_Scalar_v<Element_Type_t<IMPL>>;
+
+  // Blas subroutines with S, D prefixes only
+  template <typename IMPL>
+  concept Blas_Real_Scalar = Is_CBlas_Supported_Real_Scalar_v<Element_Type_t<IMPL>>;
+
+  template <typename IMPL>
+  concept Blas_Writable = requires(IMPL& x) {
+    { x.data() } -> std::same_as<Element_Type_t<IMPL>*>;
+  };
+
   // [BEGIN_level_1]
   // #+begin_example
   //                            dim scalar vector   vector   scalars              5-element prefixes
@@ -55,10 +90,10 @@ namespace LinearAlgebra::Blas
   //==== copy ====
   //
   template <typename V0_IMPL, typename V1_IMPL>
-  auto
+    requires Blas_Same_Element_Type<V0_IMPL, V1_IMPL> and Blas_Scalar<V0_IMPL> and
+             Blas_Writable<V0_IMPL>
+  void
   copy(const Dense_Vector_Crtp<V1_IMPL>& V1, Dense_Vector_Crtp<V0_IMPL>& V0)
-      -> std::enable_if_t<Always_True_v<
-          decltype(Blas::copy(V0.size(), V1.data(), V1.increment(), V0.data(), V0.increment()))>>
   {
     assert(V0.size() == V1.size());
 
@@ -68,9 +103,9 @@ namespace LinearAlgebra::Blas
   //==== scal ====
   //
   template <typename V_IMPL>
-  auto
-  scal(const Element_Type_t<V_IMPL>& alpha, Dense_Vector_Crtp<V_IMPL>& V) -> std::enable_if_t<
-      Always_True_v<decltype(Blas::scal(V.size(), alpha, V.data(), V.increment()))>>
+    requires Blas_Scalar<V_IMPL> and Blas_Writable<V_IMPL>
+  void
+  scal(const Element_Type_t<V_IMPL>& alpha, Dense_Vector_Crtp<V_IMPL>& V)
   {
     Blas::scal(V.size(), alpha, V.data(), V.increment());
   }
@@ -115,61 +150,15 @@ namespace LinearAlgebra::Blas
 
   //==== trmv ====
   //
-  template <
-      Matrix_Unary_Op_Enum OP,
-      typename X_IMPL,
-      typename M_IMPL,
-      // CAVEAT: This one is REQUIRED to avoid a HARD error and make
-      //         SFINAE works as expected.
-      //
-      // Note: If required you can use the same scheme for UpLo etc.. by adding
-      //
-      //       typename ENABLED_To_CBlas_UpLo = std::enable_if_t<Support_CBlas_UpLo_v<M_IMPL>>>
-      //
-      //
-      // The key point to remember is that
-      //
-      //       "Substitution proceeds in LEXICAL ORDER and stops when
-      //       a failure is encountered."
-      //
-      // Illuminating example: https://en.cppreference.com/w/cpp/language/sfinae
-      // template <typename A>
-      // struct B { using type = typename A::type; };
-      //
-      //----------------------------------------------------------------
-      // template <
-      //   class T,
-      //   class U = typename T::type,      // SFINAE failure if T has no member type
-      //   class V = typename B<T>::type    // hard error if T has no member type
-      //                                    // (guaranteed to not occur as of C++14 because
-      //                                    //  substitution into the default template argument
-      //                                    //  of U would fail first)
-      // > void foo (int);
-      //----------------------------------------------------------------
-      //
-      //
-      // See: extra information (not as illuminating as the previous example)
-      //      https://stackoverflow.com/questions/44340209/special-rules-regarding-sfinae-for-incomplete-types
-      //      https://stackoverflow.com/questions/15260685/what-exactly-is-the-immediate-context-mentioned-in-the-c11-standard-for-whic
-      //
-      typename ENABLED_To_CBlas_UpLo      = std::enable_if_t<Support_CBlas_UpLo_v<M_IMPL>>,
-      typename ENABLED_To_CBlas_Transpose = std::enable_if_t<Support_CBlas_Transpose_v<OP>>,
-      typename ENABLED_To_CBlas_Diag      = std::enable_if_t<Support_CBlas_Diag_v<M_IMPL>>>
-  auto
+  template <Matrix_Unary_Op_Enum OP, typename X_IMPL, typename M_IMPL>
+    requires(Is_Triangular_Matrix_v<M_IMPL> or Is_Unit_Triangular_Matrix_v<M_IMPL>) and
+            Support_CBlas_UpLo_v<M_IMPL> and Support_CBlas_Transpose_v<OP> and
+            Support_CBlas_Diag_v<M_IMPL> and Blas_Same_Element_Type<M_IMPL, X_IMPL> and
+            Blas_Scalar<X_IMPL> and Blas_Writable<X_IMPL>
+  void
   trmv(const _matrix_unary_op_t_<OP>,
        const Dense_Matrix_Crtp<M_IMPL>& M,
        Dense_Vector_Crtp<X_IMPL>& x)
-      -> std::enable_if_t<
-          (Is_Triangular_Matrix_v<M_IMPL> or Is_Unit_Triangular_Matrix_v<M_IMPL>)and Always_True_v<
-              decltype(Blas::trmv(CblasColMajor,
-                                  To_CBlas_UpLo_v<M_IMPL>,
-                                  To_CBlas_Transpose_v<OP>,
-                                  To_CBlas_Diag_v<M_IMPL>,
-                                  M.I_size(),
-                                  M.data(),
-                                  M.leading_dimension(),
-                                  x.data(),
-                                  x.increment()))>>
   {
     Blas::trmv(CblasColMajor,
                To_CBlas_UpLo_v<M_IMPL>,
@@ -184,28 +173,15 @@ namespace LinearAlgebra::Blas
 
   //==== trsv ====
   //
-  template <Matrix_Unary_Op_Enum OP,
-            typename X_IMPL,
-            typename M_IMPL,
-            // CAVEAT: see trmv note
-            typename ENABLED_To_CBlas_UpLo      = std::enable_if_t<Support_CBlas_UpLo_v<M_IMPL>>,
-            typename ENABLED_To_CBlas_Transpose = std::enable_if_t<Support_CBlas_Transpose_v<OP>>,
-            typename ENABLED_To_CBlas_Diag      = std::enable_if_t<Support_CBlas_Diag_v<M_IMPL>>>
-  auto
+  template <Matrix_Unary_Op_Enum OP, typename X_IMPL, typename M_IMPL>
+    requires(Is_Triangular_Matrix_v<M_IMPL> or Is_Unit_Triangular_Matrix_v<M_IMPL>) and
+            Support_CBlas_UpLo_v<M_IMPL> and Support_CBlas_Transpose_v<OP> and
+            Support_CBlas_Diag_v<M_IMPL> and Blas_Same_Element_Type<M_IMPL, X_IMPL> and
+            Blas_Scalar<X_IMPL> and Blas_Writable<X_IMPL>
+  void
   trsv(const _matrix_unary_op_t_<OP>,
        const Dense_Matrix_Crtp<M_IMPL>& M,
        Dense_Vector_Crtp<X_IMPL>& x)
-      -> std::enable_if_t<
-          (Is_Triangular_Matrix_v<M_IMPL> or Is_Unit_Triangular_Matrix_v<M_IMPL>)and Always_True_v<
-              decltype(Blas::trsv(CblasColMajor,
-                                  To_CBlas_UpLo_v<M_IMPL>,
-                                  To_CBlas_Transpose_v<OP>,
-                                  To_CBlas_Diag_v<M_IMPL>,
-                                  M.I_size(),
-                                  M.data(),
-                                  M.leading_dimension(),
-                                  x.data(),
-                                  x.increment()))>>
   {
     Blas::trsv(CblasColMajor,
                To_CBlas_UpLo_v<M_IMPL>,
@@ -222,32 +198,18 @@ namespace LinearAlgebra::Blas
   //
   // CAVEAT: blas only provides float, double
   //
-  template <Matrix_Unary_Op_Enum OP,
-            typename M_IMPL,
-            typename X_IMPL,
-            typename Y_IMPL,
-            typename ENABLED_To_CBlas_UpLo = std::enable_if_t<Support_CBlas_UpLo_v<M_IMPL>>>
-  auto
+  template <Matrix_Unary_Op_Enum OP, typename M_IMPL, typename X_IMPL, typename Y_IMPL>
+    requires Is_Symmetric_Matrix_v<M_IMPL> and
+             ((OP == Matrix_Unary_Op_Enum::Identity) or (OP == Matrix_Unary_Op_Enum::Transpose)) and
+             Support_CBlas_UpLo_v<M_IMPL> and Blas_Same_Element_Type<M_IMPL, X_IMPL, Y_IMPL> and
+             Blas_Real_Scalar<Y_IMPL> and Blas_Writable<Y_IMPL>
+  void
   symv(const Element_Type_t<Y_IMPL>& alpha,
        const _matrix_unary_op_t_<OP>,
        const Dense_Matrix_Crtp<M_IMPL>& M,
        const Dense_Vector_Crtp<X_IMPL>& X,
        const Element_Type_t<Y_IMPL>& beta,
        Dense_Vector_Crtp<Y_IMPL>& Y)
-      -> std::enable_if_t<Is_Symmetric_Matrix_v<M_IMPL> and
-                          ((OP == Matrix_Unary_Op_Enum::Identity) or
-                           (OP == Matrix_Unary_Op_Enum::Transpose)) and
-                          Always_True_v<decltype(symv(CblasColMajor,
-                                                      To_CBlas_UpLo_v<M_IMPL>,
-                                                      M.I_size(),
-                                                      alpha,
-                                                      M.data(),
-                                                      M.leading_dimension(),
-                                                      X.data(),
-                                                      X.increment(),
-                                                      beta,
-                                                      Y.data(),
-                                                      Y.increment()))>>
   {
     assert(are_not_aliased_p(M, Y) and are_not_aliased_p(X, Y));
 
@@ -266,31 +228,17 @@ namespace LinearAlgebra::Blas
 
   //==== gemv ====
   //
-  template <Matrix_Unary_Op_Enum OP,
-            typename M_IMPL,
-            typename X_IMPL,
-            typename Y_IMPL,
-            typename ENABLED_To_CBlas_Transpose = std::enable_if_t<Support_CBlas_Transpose_v<OP>>>
-  auto
+  template <Matrix_Unary_Op_Enum OP, typename M_IMPL, typename X_IMPL, typename Y_IMPL>
+    requires Is_Full_Matrix_v<M_IMPL> and Support_CBlas_Transpose_v<OP> and
+             Blas_Same_Element_Type<M_IMPL, X_IMPL, Y_IMPL> and Blas_Scalar<Y_IMPL> and
+             Blas_Writable<Y_IMPL>
+  void
   gemv(const Element_Type_t<Y_IMPL>& alpha,
        const _matrix_unary_op_t_<OP>,
        const Dense_Matrix_Crtp<M_IMPL>& M,
        const Dense_Vector_Crtp<X_IMPL>& X,
        const Element_Type_t<Y_IMPL>& beta,
        Dense_Vector_Crtp<Y_IMPL>& Y)
-      -> std::enable_if_t<Is_Full_Matrix_v<M_IMPL> and
-                          Always_True_v<decltype(gemv(CblasColMajor,
-                                                      To_CBlas_Transpose_v<OP>,
-                                                      M.I_size(),
-                                                      M.J_size(),
-                                                      alpha,
-                                                      M.data(),
-                                                      M.leading_dimension(),
-                                                      X.data(),
-                                                      X.increment(),
-                                                      beta,
-                                                      Y.data(),
-                                                      Y.increment()))>>
   {
     gemv(CblasColMajor,
          To_CBlas_Transpose_v<OP>,
@@ -326,29 +274,20 @@ namespace LinearAlgebra::Blas
 
   //==== syrk ====
   //
+  template <typename C_IMPL, typename A_IMPL>
+  concept Blas_Syrk_Arguments = Is_Full_Matrix_v<A_IMPL> and Is_Symmetric_Matrix_v<C_IMPL> and
+                                Support_CBlas_UpLo_v<C_IMPL> and
+                                Blas_Same_Element_Type<A_IMPL, C_IMPL> and Blas_Scalar<C_IMPL> and
+                                Blas_Writable<C_IMPL>;
 
   // AAt
-  template <typename C_IMPL,
-            typename A_IMPL,
-            // CAVEAT: see trmv note
-            typename ENABLED_To_CBlas_UpLo = std::enable_if_t<Support_CBlas_UpLo_v<C_IMPL>>>
-  auto
+  template <typename C_IMPL, typename A_IMPL>
+    requires Blas_Syrk_Arguments<C_IMPL, A_IMPL>
+  void
   syrk_AAt(const Element_Type_t<A_IMPL>& alpha,
            const Dense_Matrix_Crtp<A_IMPL>& A,
            const Element_Type_t<C_IMPL>& beta,
            Dense_Matrix_Crtp<C_IMPL>& C)
-      -> std::enable_if_t<Is_Full_Matrix_v<A_IMPL> and Is_Symmetric_Matrix_v<C_IMPL> and
-                          Always_True_v<decltype(syrk(CblasColMajor,
-                                                      To_CBlas_UpLo_v<C_IMPL>,
-                                                      CblasNoTrans,  // AAt
-                                                      C.I_size(),
-                                                      A.J_size(),
-                                                      alpha,
-                                                      A.data(),
-                                                      A.leading_dimension(),
-                                                      beta,
-                                                      C.data(),
-                                                      C.leading_dimension()))>>
   {
     syrk(CblasColMajor,
          To_CBlas_UpLo_v<C_IMPL>,
@@ -364,27 +303,13 @@ namespace LinearAlgebra::Blas
   }
 
   // AtA
-  template <typename C_IMPL,
-            typename A_IMPL,
-            // CAVEAT: see trmv note
-            typename ENABLED_To_CBlas_UpLo = std::enable_if_t<Support_CBlas_UpLo_v<C_IMPL>>>
-  auto
+  template <typename C_IMPL, typename A_IMPL>
+    requires Blas_Syrk_Arguments<C_IMPL, A_IMPL>
+  void
   syrk_AtA(const Element_Type_t<A_IMPL>& alpha,
            const Dense_Matrix_Crtp<A_IMPL>& A,
            const Element_Type_t<C_IMPL>& beta,
            Dense_Matrix_Crtp<C_IMPL>& C)
-      -> std::enable_if_t<Is_Full_Matrix_v<A_IMPL> and Is_Symmetric_Matrix_v<C_IMPL> and
-                          Always_True_v<decltype(syrk(CblasColMajor,
-                                                      To_CBlas_UpLo_v<C_IMPL>,
-                                                      CblasTrans,  // AtA
-                                                      C.I_size(),
-                                                      A.I_size(),
-                                                      alpha,
-                                                      A.data(),
-                                                      A.leading_dimension(),
-                                                      beta,
-                                                      C.data(),
-                                                      C.leading_dimension()))>>
   {
     syrk(CblasColMajor,
          To_CBlas_UpLo_v<C_IMPL>,
@@ -401,16 +326,16 @@ namespace LinearAlgebra::Blas
 
   //==== gemm ====
   //
-  template <
-      Matrix_Unary_Op_Enum OP1,
-      Matrix_Unary_Op_Enum OP2,
-      typename A_IMPL,
-      typename B_IMPL,
-      typename C_IMPL,
-      //
-      typename ENABLED_1_To_CBlas_Transpose = std::enable_if_t<Support_CBlas_Transpose_v<OP1>>,
-      typename ENABLED_2_To_CBlas_Transpose = std::enable_if_t<Support_CBlas_Transpose_v<OP2>>>
-  auto
+  template <Matrix_Unary_Op_Enum OP1,
+            Matrix_Unary_Op_Enum OP2,
+            typename A_IMPL,
+            typename B_IMPL,
+            typename C_IMPL>
+    requires Is_Full_Matrix_v<A_IMPL> and Is_Full_Matrix_v<B_IMPL> and Is_Full_Matrix_v<C_IMPL> and
+             Support_CBlas_Transpose_v<OP1> and Support_CBlas_Transpose_v<OP2> and
+             Blas_Same_Element_Type<A_IMPL, B_IMPL, C_IMPL> and Blas_Scalar<C_IMPL> and
+             Blas_Writable<C_IMPL>
+  void
   gemm(const Element_Type_t<C_IMPL>& alpha,
        const _matrix_unary_op_t_<OP1> op1,
        const Dense_Matrix_Crtp<A_IMPL>& A,
@@ -418,23 +343,6 @@ namespace LinearAlgebra::Blas
        const Dense_Matrix_Crtp<B_IMPL>& B,
        const Element_Type_t<C_IMPL>& beta,
        Dense_Matrix_Crtp<C_IMPL>& C)
-      -> std::enable_if_t<Is_Full_Matrix_v<A_IMPL> and Is_Full_Matrix_v<B_IMPL> and
-                          Is_Full_Matrix_v<C_IMPL> and
-                          Always_True_v<decltype(gemm(
-                              CblasColMajor,
-                              To_CBlas_Transpose_v<OP1>,
-                              To_CBlas_Transpose_v<OP2>,
-                              C.I_size(),
-                              C.J_size(),
-                              (does_it_transpose_matrix_dimension(op1) ? A.I_size() : A.J_size()),
-                              alpha,
-                              A.data(),
-                              A.leading_dimension(),
-                              B.data(),
-                              B.leading_dimension(),
-                              beta,
-                              C.data(),
-                              C.leading_dimension()))>>
   {
     gemm(CblasColMajor,
          To_CBlas_Transpose_v<OP1>,

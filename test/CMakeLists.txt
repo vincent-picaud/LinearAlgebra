@@ -116,7 +116,8 @@ la_add_tests(scalar_functions
 
 if(has_blas)
   la_add_tests(blas
-    blas)
+    blas
+    blas_subroutines_dense)
 endif()
 
 if(has_lapack)

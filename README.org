@@ -37,7 +37,7 @@
 
 * What is it?
 
-This is a light weight Linear Algebra C++17 library I am currently developing for my own stuff.
+This is a light weight Linear Algebra C++20 library I am currently developing for my own stuff.
 
 Early development stage *-> Do not use it right now!* 
 
@@ -53,7 +53,7 @@ build systems are kept in sync and build the same targets.
 
 ** Dependencies
 
-- a C++17 compiler,
+- a C++20 compiler (for instance GCC >= 10 or Clang >= 10),
 - optional: a CBLAS library (=cblas.h= + =libblas=, Debian package
   =libblas-dev=, or OpenBLAS...). Only the standard CBLAS interface is
   used,

@@ -14,7 +14,6 @@ namespace LinearAlgebra
   //  gemv
   // ////////////////////////////////////////////////////////////////
   //
-  // [BEGIN_gemv]
   template <typename ALPHA_IMPL,
             Matrix_Unary_Op_Enum OP1_ENUM,
             typename VECTOR0_IMPL,
@@ -38,13 +37,11 @@ namespace LinearAlgebra
 
     DEBUG_SET_SELECTED(selected);
   }
-  // [END_gemv]
 
   // ////////////////////////////////////////////////////////////////
   //  symv
   // ////////////////////////////////////////////////////////////////
   //
-  // [BEGIN_symv]
   template <typename ALPHA_IMPL,
             Matrix_Unary_Op_Enum OP1_ENUM,
             typename VECTOR0_IMPL,
@@ -69,13 +66,10 @@ namespace LinearAlgebra
     DEBUG_SET_SELECTED(selected);
   }
 
-  // [END_symv]
-
   // ////////////////////////////////////////////////////////////////
   //  trmv
   // ////////////////////////////////////////////////////////////////
   //
-  // [BEGIN_trmv]
   template <typename ALPHA_IMPL,
             Matrix_Unary_Op_Enum OP1_ENUM,
             typename VECTOR0_IMPL,
@@ -110,7 +104,6 @@ namespace LinearAlgebra
 
     DEBUG_SET_SELECTED(selected);
   }
-  // [END_trmv]
 
 }  // namespace LinearAlgebra
 

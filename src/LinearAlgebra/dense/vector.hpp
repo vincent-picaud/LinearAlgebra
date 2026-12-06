@@ -32,8 +32,6 @@ namespace LinearAlgebra
     using increment_type = typename storage_scheme_type::increment_type;
   };
 
-  // [BEGIN_Default_Vector]
-  //
   // *The =Default_Vector= class*
   //
   // - SIZE_TYPE :: vector dimension, can be a =std::size_t= or a
@@ -103,8 +101,6 @@ namespace LinearAlgebra
         : base_type(storage_scheme_type(n, inc))
     {
     }
-    // [DOC]
-    //
     // Blocks ambiguous syntax like =V=3= which creates a vector of size 3.
     //
     explicit Default_Vector(const Detail::Dynamic_To_Static_Helper<SIZE_TYPE> n)
@@ -156,7 +152,6 @@ namespace LinearAlgebra
       return {this->data(), this->size(), this->increment()};
     }
   };
-  // [END_Default_Vector]
 
   //****************************************************************
   // Views
@@ -186,8 +181,6 @@ namespace LinearAlgebra
     using increment_type = typename storage_scheme_type::increment_type;
   };
 
-  // [BEGIN_Default_Vector_View]
-  //
   // *The =Default_Vector_View= class*
   //
   // This is a view on =Default_Vector= that only stores pointers.
@@ -265,7 +258,6 @@ namespace LinearAlgebra
       return {this->data(), this->size(), this->increment()};
     }
   };
-  // [END_Default_Vector_View]
 
   //****************************************************************
   // Const_View
@@ -288,8 +280,6 @@ namespace LinearAlgebra
     using increment_type = typename storage_scheme_type::increment_type;
   };
 
-  // [BEGIN_Default_Vector_Const_View]
-  //
   // *The =Default_Vector_Const_View= class*
   //
   // Compared to =Default_Vector_View= only *constant* access to the
@@ -366,5 +356,4 @@ namespace LinearAlgebra
       return {this->data(), this->size(), this->increment()};
     }
   };
-  // [END_Default_Vector_Const_View]
 }  // namespace LinearAlgebra

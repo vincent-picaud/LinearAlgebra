@@ -10,8 +10,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_gemv]
-  //
   // \begin{equation*}
   //   v_0=\alpha \text{op}(M_1)v_1 +\beta v_2
   // \end{equation*}
@@ -39,7 +37,6 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Vector_Crtp<VECTOR2_IMPL>& vector2)
-      // [END_gemv]
     requires(requires { Blas::gemv(alpha.value(), op1, matrix1, vector1, beta.value(), vector0); })
   {
     if (not same_mathematical_object_p(vector0.impl(), vector2.impl()))
@@ -54,8 +51,6 @@ namespace LinearAlgebra
     DEBUG_SET_SELECTED(selected);
   }
 
-  // [BEGIN_symv]
-  //
   // \begin{equation*}
   //   v_0=\alpha \text{op}(M_1)v_1 +\beta v_2
   // \end{equation*}
@@ -83,7 +78,6 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Vector_Crtp<VECTOR2_IMPL>& vector2)
-      // [END_symv]
     requires(requires { Blas::symv(alpha.value(), op1, matrix1, vector1, beta.value(), vector0); })
   {
     if (not same_mathematical_object_p(vector0.impl(), vector2.impl()))

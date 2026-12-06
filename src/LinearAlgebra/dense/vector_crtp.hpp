@@ -13,8 +13,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_Vector_Crtp]
-  //
   // Minimal requirements for any =Vector= class.
   //
   template <typename IMPL>
@@ -44,22 +42,16 @@ namespace LinearAlgebra
     // Returns vector dimension
     size_type
     size() const
-    // [END_Vector_Crtp]
     {
       return base_type::impl().impl_size();
     }
 
-    // [BEGIN_Vector_Crtp]
-
     // Returns const refe;rece
     const IMPL&
     as_const() const
-    // [END_Vector_Crtp]
     {
       return impl();
     }
-
-    // [BEGIN_Vector_Crtp]
 
     // operator=
     //
@@ -71,7 +63,6 @@ namespace LinearAlgebra
     //         declaration have to be public.
     //
     VMT_ASSIGNMENT_OPERATOR(Vector_Crtp);
-    // [END_Vector_Crtp]
 
     /////////////////////////
     // Protected constructors to prevent object slicing
@@ -81,14 +72,9 @@ namespace LinearAlgebra
     Vector_Crtp()                   = default;
     Vector_Crtp(const Vector_Crtp&) = default;
     Vector_Crtp(Vector_Crtp&&)      = default;
-
-    // [BEGIN_Vector_Crtp]
   };
-  // [END_Vector_Crtp]
-  //
   // ****************************************************************
   //
-  // [BEGIN_Dense_Vector_Crtp]
   //
   // Minimal requirements for any =Dense_Vector= class.
   //
@@ -119,11 +105,9 @@ namespace LinearAlgebra
     using element_type = typename traits_type::element_type;
     using size_type    = typename base_type::size_type;
 
-    // [END_Dense_Vector_Crtp]
     static_assert(std::is_same_v<typename storage_scheme_type::increment_type, increment_type>);
     static_assert(std::is_same_v<typename memory_chunk_type::element_type, element_type>);
     static_assert(std::is_same_v<typename storage_scheme_type::size_type, size_type>);
-    // [BEGIN_Dense_Vector_Crtp]
 
     /////////////
     // Members //
@@ -143,7 +127,6 @@ namespace LinearAlgebra
     Dense_Vector_Crtp(const Dense_Vector_Crtp& src) = default;
     // Move
     Dense_Vector_Crtp(Dense_Vector_Crtp&& src)
-    // [END_Dense_Vector_Crtp]
     {
       if constexpr (Is_Std_Integral_Constant_v<size_type>)
       {
@@ -161,8 +144,6 @@ namespace LinearAlgebra
         src._storage_scheme = storage_scheme_type();  // <- set size = 0, invariant OK
       }
     }
-
-    // [BEGIN_Dense_Vector_Crtp]
 
     //////////////////
     // Public constructors
@@ -263,7 +244,6 @@ namespace LinearAlgebra
     // operator=
     //
     VMT_ASSIGNMENT_OPERATOR(Dense_Vector_Crtp);
-    // [END_Dense_Vector_Crtp]
 
     /////////////////////////
     // Crtp Implementation //
@@ -343,9 +323,7 @@ namespace LinearAlgebra
       assert(_memory_chunk.data());
       return *(_memory_chunk.data() + _storage_scheme.offset(idx));
     }
-    // [BEGIN_Dense_Vector_Crtp]
   };
-  // [END_Dense_Vector_Crtp]
 
   // TODO to move elsewhere and use transform
   template <typename IMPL>

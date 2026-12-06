@@ -4,8 +4,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_VMT]
-  //
   // Defines the Vector, Matrix, Tensor... base class
   //
   // Its role is to unifies argument capture in interface functions
@@ -30,6 +28,5 @@ namespace LinearAlgebra
    protected:
     VMT_Crtp& operator=(const VMT_Crtp&) = default;
   };
-  // [END_VMT]
 
 }  // namespace LinearAlgebra

@@ -21,8 +21,6 @@ namespace LinearAlgebra
     }
   }  // namespace Detail
 
-  // [BEGIN_same_mathematical_object_p]
-  //
   // Check if this two C++ objects represent the same mathematical
   // object (=instance representing the same data)
   //
@@ -40,5 +38,4 @@ namespace LinearAlgebra
 
     return impl_same_mathematical_object_p(object_0.impl(), object_1.impl());
   }
-  // [END_same_mathematical_object_p]
 }  // namespace LinearAlgebra

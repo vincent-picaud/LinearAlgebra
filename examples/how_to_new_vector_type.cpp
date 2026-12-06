@@ -1,8 +1,5 @@
-// [BEGIN_how_to_new_vector.cpp]
 #include "LinearAlgebra/dense/vector_crtp.hpp"
 
-// [BEGIN_expr_include_caveat]
-//
 // These are the required includes.
 //
 // For Expression Templates, one needs:
@@ -13,7 +10,6 @@
 // ="LinearAlgebra/expr/expr.hpp"= .
 #include "LinearAlgebra/expr/X0_eq_aX1_X2.hpp"
 #include "LinearAlgebra/expr/X_eq_aX.hpp"
-// [END_expr_include_caveat]
 
 #include <iostream>
 #include <ostream>
@@ -21,8 +17,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_vector_type]
-  //
   // You must start by defining the required types by specializing
   // =Crtp_Type_Traits=.
   //
@@ -36,8 +30,6 @@ namespace LinearAlgebra
     using size_type    = std::integral_constant<std::size_t, 2>;
   };
 
-  // [DOC]
-  //
   // Then define the vector class
   //
   template <typename T>
@@ -53,8 +45,6 @@ namespace LinearAlgebra
     std::array<T, size_type::value> _data;
 
    public:
-    // [DOC]
-    //
     // The most basic form of vector, =Vector_Crtp= does not impose
     // the existence of =operator[]=, by consequence you must provide
     // a way to access to data:
@@ -70,8 +60,6 @@ namespace LinearAlgebra
       return _data;
     }
 
-    // [DOC]
-    //
     // Provides =operator==
     //
     // Must be followed by impl_assign
@@ -79,8 +67,6 @@ namespace LinearAlgebra
     //
     VMT_ASSIGNMENT_OPERATOR(Minimal_Vector);
 
-    // [DOC]
-    //
     // This section groups the methods (impl_XXX) you must overwrite.
     //
    protected:
@@ -127,8 +113,6 @@ namespace LinearAlgebra
       return *this;
     }
 
-    // [DOC]
-    //
     // Defines out to print vector
     //
     friend std::ostream&
@@ -138,10 +122,7 @@ namespace LinearAlgebra
       return out;
     }
   };
-  // [END_vector_type]
 
-  // [BEGIN_assign]
-  //
   // If no generic =fill()=, =transform()=, ...  functions are
   // provided... you must specialize each assign functions
   //
@@ -161,10 +142,8 @@ namespace LinearAlgebra
 
     DEBUG_SET_SELECTED(selected);
   }
-  // [END_assign]
 }  // namespace LinearAlgebra
 
-// [BEGIN_main]
 using namespace LinearAlgebra;
 
 int
@@ -197,5 +176,3 @@ main()
 
   std::cout << U << std::endl;
 }
-// [END_main]
-// [END_how_to_new_vector.cpp]

@@ -150,8 +150,6 @@ namespace LinearAlgebra
         std::integral_constant<LinearAlgebra::Matrix_Special_Structure_Enum, SPECIAL_STRUCTURE>;
   };
 
-  // [BEGIN_Default_Matrix]
-  //
   // *The =Default_Matrix= class*
   //
   template <typename T,
@@ -293,7 +291,6 @@ namespace LinearAlgebra
       return {this->data(), this->I_size(), this->J_size(), this->leading_dimension()};
     }
   };
-  // [END_Default_Matrix]
 
   //****************************************************************
 
@@ -326,8 +323,6 @@ namespace LinearAlgebra
         std::integral_constant<LinearAlgebra::Matrix_Special_Structure_Enum, SPECIAL_STRUCTURE>;
   };
 
-  // [BEGIN_Default_Matrix_View]
-  //
   // *The =Default_Matrix_View= class*
   //
   template <typename T,
@@ -472,10 +467,7 @@ namespace LinearAlgebra
     using matrix_special_structure_type =
         std::integral_constant<LinearAlgebra::Matrix_Special_Structure_Enum, SPECIAL_STRUCTURE>;
   };
-  // [END_Default_Matrix_View]
 
-  // [BEGIN_Default_Matrix_Const_View]
-  //
   // *The =Default_Matrix_Const_View= class*
   //
   template <typename T,
@@ -499,8 +491,6 @@ namespace LinearAlgebra
                                                         J_SIZE_TYPE,
                                                         LEADING_DIMENSION_TYPE>);
 
-    // [DOC]
-    //
     // *Public Types*
     //
    public:
@@ -521,8 +511,6 @@ namespace LinearAlgebra
 
     using leading_dimension_type = typename storage_scheme_type::leading_dimension_type;
 
-    // [DOC]
-    //
     // *Public Constructors*
     //
    public:
@@ -568,7 +556,6 @@ namespace LinearAlgebra
     {
       return this->as_const().impl_as_generic_view();
     }
-    // [END_Default_Matrix_Const_View]
 
     DELETE_VMT_ASSIGNMENT_OPERATOR(Default_Matrix_Const_View)
 
@@ -584,7 +571,5 @@ namespace LinearAlgebra
     {
       return {this->data(), this->I_size(), this->J_size(), this->leading_dimension()};
     }
-    // [BEGIN_Default_Matrix_Const_View]
   };
-  // [END_Default_Matrix_Const_View]
 }  // namespace LinearAlgebra

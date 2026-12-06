@@ -9,8 +9,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_assign]
-  //
   // \begin{equation*}
   // v_0 = \alpha \text{op}_1(M_1) v_1 + \beta v_0
   // \end{equation*}
@@ -34,7 +32,6 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Vector_Crtp<V2_IMPL>& v2)
-  // [END_assign]
   {
     // Here is the right place to check dimension once for all.
     //

@@ -12,8 +12,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_syrk]
-  //
   // Compute:
   // \begin{equation*}
   // M_0 = \alpha M_1\text{transpose}(M_2) + \beta M_3
@@ -42,7 +40,6 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
-      // [END_syrk]
     requires(
         Is_Symmetric_Matrix_v<MATRIX0_IMPL> and Is_Symmetric_Matrix_v<MATRIX3_IMPL> and
         Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
@@ -64,8 +61,6 @@ namespace LinearAlgebra
     DEBUG_SET_SELECTED(selected);
   }
 
-  // [BEGIN_syrk]
-  //
   // Compute:
   // \begin{equation*}
   // M_0 = \alpha \text{transpose}(M_1)M_2 + \beta M_3
@@ -94,7 +89,6 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
-      // [END_syrk]
     requires(
         Is_Symmetric_Matrix_v<MATRIX0_IMPL> and Is_Symmetric_Matrix_v<MATRIX3_IMPL> and
         Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
@@ -116,8 +110,6 @@ namespace LinearAlgebra
     DEBUG_SET_SELECTED(selected);
   }
 
-  // [BEGIN_gemm]
-  //
   // Compute:
   // \begin{equation*}
   //   M_0 = \alpha \text{op}_1(M_1) \text{op}_2(M_2) + \beta M_3
@@ -147,7 +139,6 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
-      // [END_gemm]
     requires(
         Is_Full_Matrix_v<MATRIX0_IMPL> and Is_Full_Matrix_v<MATRIX3_IMPL> and
         Is_Full_Matrix_v<MATRIX1_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and

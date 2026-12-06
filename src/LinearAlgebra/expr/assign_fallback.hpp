@@ -9,8 +9,6 @@
 
 namespace LinearAlgebra
 {
-  // [BEGIN_Fallback]
-  //
   // No assign() overload matches the expression as written: rewrite
   // it in canonical form (see canonical_form.hpp) and try again.
   //
@@ -47,5 +45,4 @@ namespace LinearAlgebra
   {
     static_assert(Always_False_v<DEST_IMPL>, "Known Pattern, Unknown specialization ");
   }
-  // [END_Fallback]
-}
+}  // namespace LinearAlgebra

@@ -18,7 +18,6 @@ namespace LinearAlgebra
   // Tags as CRTP for generic filtering
   ///////////////////////////////////////////////////////
   //
-  // [BEGIN_Expr_Tags_Crtp]
   //
   // Crtp base class used by:
   // - tags
@@ -28,7 +27,6 @@ namespace LinearAlgebra
   class Expr_Tags_Crtp : public Crtp_Find_Impl<Expr_Tags_Crtp, IMPL, Crtp>
   {
   };
-  // [END_Expr_Tags_Crtp]
 
   ///////////////////////////////////////////////////////
   //
@@ -36,7 +34,6 @@ namespace LinearAlgebra
   //       C++ identifiers, see
   //       https://en.cppreference.com/w/cpp/language/identifiers
   //
-  // [BEGIN_Expr_Tags]
   //
   // Tags used to notify operations (plus, product...)
   //
@@ -64,8 +61,6 @@ namespace LinearAlgebra
   {
   };
   constexpr auto _inverse_ = _inverse_t_();
-
-  // [END_Expr_Tags]
 
   //----------------------------------------------------------------
 

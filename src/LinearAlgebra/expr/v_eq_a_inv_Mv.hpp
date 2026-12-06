@@ -15,7 +15,6 @@ namespace LinearAlgebra
   // PRINT_EXPR(v0, alpha * inverse(op1(M1)) * v1);
   //
 
-  // [BEGIN_assign]
   // \begin{equation*}
   // v_0 = \alpha \text{inv}(\text{op}_1(M_1)) v_1
   // \end{equation*}
@@ -34,7 +33,6 @@ namespace LinearAlgebra
          const _matrix_unary_op_t_<OP1> op1,
          const Matrix_Crtp<M1_IMPL>& M1,
          const Vector_Crtp<V1_IMPL>& v1)
-  // [END_assign]
   {
     assert(dimension_predicate(v0.impl()) ==
            matrix_op(op1, dimension_predicate(M1)) * dimension_predicate(v1));

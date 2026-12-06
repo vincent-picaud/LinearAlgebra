@@ -64,7 +64,6 @@ namespace LinearAlgebra::Blas
     { x.data() } -> std::same_as<Element_Type_t<IMPL>*>;
   };
 
-  // [BEGIN_level_1]
   // #+begin_example
   //                            dim scalar vector   vector   scalars              5-element prefixes
   //
@@ -85,7 +84,6 @@ namespace LinearAlgebra::Blas
   // - [ ] : FUNCTION   I_AMAX( N,         X, INCX )                                       S, D, C, Z
   //
   // #+end_example
-  // [END_level_1]
 
   //==== copy ====
   //
@@ -110,7 +108,6 @@ namespace LinearAlgebra::Blas
     Blas::scal(V.size(), alpha, V.data(), V.increment());
   }
 
-  // [BEGIN_level_2]
   // #+begin_example
   //
   //                 options            dim   b-width scalar matrix  vector   scalar vector   prefixes
@@ -146,7 +143,6 @@ namespace LinearAlgebra::Blas
   // - [ ] :
   //
   // #+end_example
-  // [END_level_2]
 
   //==== trmv ====
   //
@@ -254,7 +250,6 @@ namespace LinearAlgebra::Blas
          Y.increment());
   }
 
-  // [BEGIN_level_3]
   // #+begin_example
   //
   //                 options                          dim      scalar matrix  matrix  scalar matrix  prefixes
@@ -270,7 +265,6 @@ namespace LinearAlgebra::Blas
   // - [ ] : _TRSM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
   //
   // #+end_example
-  // [END_level_3]
 
   //==== syrk ====
   //

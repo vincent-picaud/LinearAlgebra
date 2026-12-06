@@ -13,8 +13,6 @@ namespace LinearAlgebra
 {
   namespace Detail
   {
-    // [BEGIN_from_metaexpr_to_reverse_Polish_tuple]
-    //
     // These functions convert an
     // [[file:metaexpr_crtp.hpp][=MetaExpr=]] expression into a
     // reverse Polish expression (stored into a =std::tuple=) using a
@@ -32,8 +30,6 @@ namespace LinearAlgebra
       return {t};
     }
 
-    // [DOC]
-    //
     // *UnaryOP*
     //
     // Unary operators are expanded as =unary_op, arg=, where a
@@ -48,8 +44,6 @@ namespace LinearAlgebra
                             from_metaexpr_to_reverse_Polish_tuple(expression_tree.arg()));
     }
 
-    // [DOC]
-    //
     // *BinaryOp*
     //
     // Binary operators are expanded as =binary_op, arg1, arg2=, where a
@@ -64,10 +58,7 @@ namespace LinearAlgebra
                             from_metaexpr_to_reverse_Polish_tuple(expression_tree.arg_0()),
                             from_metaexpr_to_reverse_Polish_tuple(expression_tree.arg_1()));
     }
-    // [END_from_metaexpr_to_reverse_Polish_tuple]
 
-    // [BEGIN_call_assign_from_reverse_Polish]
-    //
     // Given a reverse Polish expression stored in the =args_as_tuple=
     // argument, we extand all the arguments and call the =.impl()= method
     // to perform the final call to the *flat* =assign= function.
@@ -84,10 +75,7 @@ namespace LinearAlgebra
       return std::apply([&](const auto&... args) { return assign(dest.impl(), args.impl()...); },
                         args_as_tuple);
     }
-    // [END_call_assign_from_reverse_Polish]
 
-    // [BEGIN_call_assign_from_MetaExpr]
-    //
     // This function is called to compute (lazy) Expression Template and
     // store the result into the =dest= argument.
     //
@@ -98,6 +86,5 @@ namespace LinearAlgebra
       return call_assign_from_reverse_Polish(
           dest.impl(), from_metaexpr_to_reverse_Polish_tuple(metaExpr.impl()));
     }
-    // [END_call_assign_from_MetaExpr]
   }  // namespace Detail
 }  // namespace LinearAlgebra

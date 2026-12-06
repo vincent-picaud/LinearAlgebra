@@ -10,7 +10,6 @@ namespace LinearAlgebra
   // Scalar_Crtp
   //////////////////////////////////////////////////////////////////
   //
-  // [BEGIN_Scalar_Crtp]
   template <typename IMPL>
   class Scalar_Crtp : public Crtp_Find_Impl<Scalar_Crtp, IMPL, Crtp>
   {
@@ -35,13 +34,11 @@ namespace LinearAlgebra
     constexpr Scalar_Crtp() noexcept                   = default;
     constexpr Scalar_Crtp(const Scalar_Crtp&) noexcept = default;
   };
-  // [END_Scalar_Crtp]
 
   //////////////////////////////////////////////////////////////////
   // Scalar
   //////////////////////////////////////////////////////////////////
   //
-  // [BEGIN_Scalar]
   template <typename ELEMENT_TYPE>
   class Scalar;
 
@@ -90,7 +87,5 @@ namespace LinearAlgebra
   };
 
   static_assert(std::is_trivially_copyable_v<Scalar<double>>);
-
-  // [END_Scalar]
 
 }  // namespace LinearAlgebra

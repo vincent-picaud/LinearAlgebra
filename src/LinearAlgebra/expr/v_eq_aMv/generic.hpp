@@ -20,8 +20,6 @@ namespace LinearAlgebra
 {
   namespace Detail
   {
-    // [BEGIN_generic_add_aMv]
-    //
     // w <- w + alpha op(M) v
     //
     // M is seen as the sum of its stored elements: scan_indexed
@@ -83,7 +81,6 @@ namespace LinearAlgebra
         for (std::size_t i = 0; i < n; ++i) add_element(i, i, T(1));
       }
     }
-    // [END_generic_add_aMv]
   }  // namespace Detail
 
   //================================================================

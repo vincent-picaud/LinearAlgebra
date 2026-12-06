@@ -16,7 +16,6 @@ namespace LinearAlgebra
   template <typename IMPL>
   struct Crtp_Type_Traits;
 
-  // [BEGIN_Crtp]
   template <typename IMPL>
   class Crtp
   {
@@ -40,8 +39,7 @@ namespace LinearAlgebra
     // fight against object slicing
     constexpr Crtp& operator=(const Crtp&) = default;
   };
- // [END_Crtp]
-  
+
   // Crtp_Interface_Of<OBJ, CRTP_INTERFACE>: OBJ implements the
   // CRTP_INTERFACE static interface
   //

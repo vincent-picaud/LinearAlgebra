@@ -914,7 +914,6 @@ main()
   PRINT_EXPR(v0, v1 + v2);
   PRINT_EXPR(v0, v1 - v2);
 
-
   // ////////////////////////////////////////////////////////////////
 
   PRINT_TEST(v0, alpha * v1 + v2);
@@ -1071,4 +1070,3 @@ main()
 
 //   PRINT_EXPR(M0, M1 * op2(lhs));
 // }
-// // [END_print_expr_cpp]

@@ -15,7 +15,6 @@ namespace LinearAlgebra
   //  trsv
   // ////////////////////////////////////////////////////////////////
   //
-  // [BEGIN_trsv]
   template <typename ALPHA_IMPL,
             Matrix_Unary_Op_Enum OP1_ENUM,
             typename VECTOR0_IMPL,
@@ -50,7 +49,6 @@ namespace LinearAlgebra
 
     DEBUG_SET_SELECTED(selected);
   }
-  // [END_trsv]
 
 }  // namespace LinearAlgebra
 

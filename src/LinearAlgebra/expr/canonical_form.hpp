@@ -23,7 +23,6 @@
 // the arguments as written always wins: the canonical form is only a
 // last resort.
 //
-// [BEGIN_canonical_form]
 //
 // *Canonical form*
 //
@@ -65,7 +64,6 @@
 // for it here: its arity must be declared (arity_v below) for the
 // canonical form to be computed at all.
 //
-// [END_canonical_form]
 //
 #pragma once
 

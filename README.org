@@ -2,57 +2,60 @@
 #+Call: Setup()
 #+Call: HomeUp()
 
-* Table of content                                           :TOC_3:noexport:
-- [[#what-is-it][What is it?]]
-  - [[#a-first-example][A first example]]
-- [[#key-concepts][Key concepts]]
-  - [[#vectors-matrices-and-views][Vectors, matrices and views]]
-  - [[#expressions][Expressions]]
-  - [[#choice-of-the-implementation][Choice of the implementation]]
-- [[#pros-and-cons][Pros and cons]]
-  - [[#pros][Pros]]
-  - [[#cons][Cons]]
-- [[#supported-expressions][Supported expressions]]
-- [[#build][Build]]
-  - [[#dependencies][Dependencies]]
-  - [[#with-meson][With Meson]]
-  - [[#with-cmake][With CMake]]
-  - [[#using-linearalgebra-from-another-cmake-project][Using LinearAlgebra from another CMake project]]
-- [[#examples][Examples]]
-  - [[#vector-construction][Vector construction]]
-    - [[#some-extra-constructors][Some extra "constructors"]]
-  - [[#view-from-lowerupper-bounds][View from lower/upper bounds]]
-  - [[#matrix-views][Matrix views]]
-  - [[#creating-your-own-matrix-type-specialization][Creating your own matrix type specialization]]
-  - [[#conjugate-gradients][Conjugate gradients]]
-  - [[#direct-call-to-lapack][Direct call to Lapack]]
-- [[#reference][Reference]]
-  - [[#types][Types]]
-    - [[#matrix-types][Matrix types]]
-  - [[#meta-programming][Meta-Programming]]
-    - [[#some-size-utils][Some size utils]]
-    - [[#some-generic-matrix-type-predicates][Some generic matrix type predicates]]
-  - [[#functions][Functions]]
-    - [[#aliasing][Aliasing]]
-    - [[#same-mathematical-object][Same mathematical object]]
-    - [[#similar][Similar]]
-    - [[#copy][Copy]]
-    - [[#lowerupper-bound][lower/upper bound]]
-- [[#design-notes][Design notes]]
-  - [[#containers-crtp-and-policies][Containers: CRTP and policies]]
-  - [[#no-run-time-simplification-of-scalars][No run-time simplification of scalars]]
-  - [[#views-are-defined-by-begin-and-end][Views are defined by begin and end]]
-  - [[#no-object-slicing][No object slicing]]
-- [[#roadmap][Roadmap]]
-  - [[#as_view][as_view()]]
-  - [[#rebind-for-views][rebind() for views]]
-  - [[#examples-of-generic-views][Examples of generic views]]
-- [[#faq][FAQ]]
-  - [[#resizable-vectormatrix-][Resizable vector/matrix ?]]
-  - [[#expression-template][Expression Template]]
-  - [[#tiny-objects--intrinsics][Tiny objects & intrinsics]]
+* Table of content                                                 :noexport:
+- [[id:f710c4c3-7933-40d9-9976-b44c7509f9ee][What is it?]]
+  - [[id:9425bf6c-07e7-4064-bb61-f06200c22695][A first example]]
+- [[id:2d467c2a-7e34-4e73-a848-4af02252d888][Key concepts]]
+  - [[id:f8dde238-12e9-4376-b0d5-c539ce24d66a][Vectors, matrices and views]]
+  - [[id:4304b3a8-4005-4182-bc0a-e7c5cff25510][Expressions]]
+  - [[id:74f66c7d-ef55-456a-8c25-a170a473eb06][Choice of the implementation]]
+- [[id:a1b270bd-7360-4a9e-8fde-2c7c809138c4][Pros and cons]]
+  - [[id:2da84f82-acae-4b96-92af-e502af9564f5][Pros]]
+  - [[id:e7fb3137-b891-4a9e-852e-1873f1e107d1][Cons]]
+- [[id:e82d6dc2-f96f-44fe-874a-4fab36da6edc][Supported expressions]]
+- [[id:e971a3fe-20c9-4cd3-9d50-605343074cfb][Build]]
+  - [[id:d825c973-b0d8-4046-90df-23a61937656a][Dependencies]]
+  - [[id:e413d2c3-eb86-417b-8360-274da49f805e][With Meson]]
+  - [[id:67041d5d-f877-488d-afe9-1a6ee27e5213][With CMake]]
+  - [[id:afa573cb-a3e6-49d8-a034-d62e3460dc21][Using LinearAlgebra from another CMake project]]
+- [[id:fa1f59e0-a98d-455c-9958-4da3346940a7][Examples]]
+  - [[id:403725ea-407b-4df1-a480-cbb43c891bf7][Vector construction]]
+    - [[id:e5f6ab7c-40d1-409a-be00-3b5fdbf2728b][Some extra "constructors"]]
+  - [[id:907674bf-2cae-4a34-8061-b5039240e93b][View from lower/upper bounds]]
+  - [[id:8ce27e37-93d5-4738-aec8-89e766f4bb4e][Matrix views]]
+  - [[id:126056a1-f848-43f8-9f4a-dcebe210099a][Creating your own matrix type specialization]]
+  - [[id:ce967975-0928-40dc-bdfe-8451d949503a][Conjugate gradients]]
+  - [[id:655a33d5-58af-4c07-a65f-4f7563010574][Direct call to Lapack]]
+- [[id:7f61671f-ae6c-4fe3-b6bb-40b3abb25567][Reference]]
+  - [[id:6dfc6772-d103-4649-a7fc-16cf402f20b3][Types]]
+    - [[id:87fa74b6-7a05-43b7-b6bb-ffa4bed95ac1][Matrix types]]
+  - [[id:265b96d3-68f2-4a87-a4ff-9dbc9e7f0c83][Meta-Programming]]
+    - [[id:ac48fa89-a8c4-4c6c-865e-31060c759608][Some size utils]]
+    - [[id:7b3be8a6-f23e-4a90-a3a6-cfb681653ad8][Some generic matrix type predicates]]
+  - [[id:3fcceb63-a8ac-4b04-8c21-be8fca00bfbb][Functions]]
+    - [[id:7207062d-f90b-4646-a5f0-dd692083176f][Aliasing]]
+    - [[id:4a5f5853-bb5d-4935-abd0-3996a3d62a4e][Same mathematical object]]
+    - [[id:5afec5bb-bd6c-4173-b513-3b49cef5005a][Similar]]
+    - [[id:07b3fa16-4842-4bf2-9893-7d6626813c9b][Copy]]
+    - [[id:3ba0b7cf-95c2-436e-a90c-11e751898497][lower/upper bound]]
+- [[id:b9f0f9f7-e18e-4ee4-aa53-9a7abcaa964b][Design notes]]
+  - [[id:fad64c7d-7c61-4dae-9bb8-6838cb442f46][Containers: CRTP and policies]]
+  - [[id:eaf4ba13-4522-48cf-a624-2557b82d5bb2][No run-time simplification of scalars]]
+  - [[id:6e778f5a-69a6-44a8-b4ae-d97a934be3ad][Views are defined by begin and end]]
+  - [[id:c571ccfd-09f1-461c-bb73-362f6f30b555][No object slicing]]
+- [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]]
+  - [[id:0fb280df-a955-43e1-b614-f5f35606139b][as_view()]]
+  - [[id:05daf68a-2652-448d-8adf-124526cfcab7][rebind() for views]]
+  - [[id:b22429c3-989d-4298-9ba4-87e6a8125c6a][Examples of generic views]]
+- [[id:3a48620f-77da-4261-a5d1-fef2457b6606][FAQ]]
+  - [[id:8b4e47fc-ae7d-4148-a782-5f8abb85e283][Resizable vector/matrix ?]]
+  - [[id:9b6344e9-9894-4bb0-80fa-d265afedb50a][Expression Template]]
+  - [[id:7dbc77c4-31f9-415f-9776-e60c0dbd050f][Tiny objects & intrinsics]]
 
 * What is it?
+  :PROPERTIES:
+  :ID:       f710c4c3-7933-40d9-9976-b44c7509f9ee
+  :END:
 
 LinearAlgebra is a small header-only C++20 library for dense linear
 algebra. It is developed for my own needs and is still at an *early
@@ -65,6 +68,9 @@ The goals are:
   they cannot be used.
 
 ** A first example
+  :PROPERTIES:
+  :ID:       9425bf6c-07e7-4064-bb61-f06200c22695
+  :END:
 
 #+begin_src cpp :eval never
 #include "LinearAlgebra/matrix.hpp"
@@ -99,8 +105,14 @@ prints =22= three times: =w= is =2 * 2 * 2 + 3 = 11=, then =u= is
 =3 * 11 - 11 = 22=.
 
 * Key concepts
+  :PROPERTIES:
+  :ID:       2d467c2a-7e34-4e73-a848-4af02252d888
+  :END:
 
 ** Vectors, matrices and views
+  :PROPERTIES:
+  :ID:       f8dde238-12e9-4376-b0d5-c539ce24d66a
+  :END:
 
 - *Vectors and matrices own their memory.* Their sizes are either
   dynamic (=Vector<T>=, =Matrix<T>=) or known at compile time
@@ -118,6 +130,9 @@ prints =22= three times: =w= is =2 * 2 * 2 + 3 = 11=, then =u= is
 - Matrices are stored by columns, as Blas expects.
 
 ** Expressions
+  :PROPERTIES:
+  :ID:       4304b3a8-4005-4182-bc0a-e7c5cff25510
+  :END:
 
 An expression like
 #+begin_src cpp :eval never
@@ -137,6 +152,9 @@ are the same Blas =gemv= call. An expression that has no master form
 does not compile: you decide where the temporaries are.
 
 ** Choice of the implementation
+  :PROPERTIES:
+  :ID:       74f66c7d-ef55-456a-8c25-a170a473eb06
+  :END:
 
 Each master form can have several implementations. They are tried in
 this order, the first one that applies is used:
@@ -151,8 +169,14 @@ implementation, as the standard CBLAS has no =conjugate= operation;
 so does =v = 2 * M * w= with =int= elements.
 
 * Pros and cons
+  :PROPERTIES:
+  :ID:       a1b270bd-7360-4a9e-8fde-2c7c809138c4
+  :END:
 
 ** Pros
+  :PROPERTIES:
+  :ID:       2da84f82-acae-4b96-92af-e502af9564f5
+  :END:
 
 - *No hidden temporary*: an expression is computed in one call, or
   does not compile.
@@ -173,6 +197,9 @@ so does =v = 2 * M * w= with =int= elements.
   =assign()= overload in canonical form.
 
 ** Cons
+  :PROPERTIES:
+  :ID:       e7fb3137-b891-4a9e-852e-1873f1e107d1
+  :END:
 
 - *Only the master forms are supported*: =w = M * M * v= does not
   compile, you must write the intermediate vector yourself.
@@ -217,6 +244,8 @@ Notes:
   as one operand has a static size,
 - for a symmetric =M0=, the generic matrix product only computes the
   stored triangle: =op(M1) op(M2)= must be symmetric,
+- for a hermitian =M=, the imaginary part of the stored diagonal is
+  ignored (taken as 0), as in Blas (=hemv=) and Lapack,
 - the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
   =copy.hpp=, =X_eq_aX.hpp=, =X_eq_neg_X.hpp=, =X0_eq_aX1_X2.hpp=,
   =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp= and
@@ -259,11 +288,17 @@ Notes:
 - the headers are in [[file:src/LinearAlgebra/scalar_functions/][src/LinearAlgebra/scalar_functions/]].
 
 * Build
+  :PROPERTIES:
+  :ID:       e971a3fe-20c9-4cd3-9d50-605343074cfb
+  :END:
 
 The library can be built either with [[https://mesonbuild.com/][Meson]] or with [[https://cmake.org/][CMake]]. Both
 build systems are kept in sync and build the same targets.
 
 ** Dependencies
+  :PROPERTIES:
+  :ID:       d825c973-b0d8-4046-90df-23a61937656a
+  :END:
 
 - a C++20 compiler (for instance GCC >= 10 or Clang >= 10),
 - optional: a CBLAS library (=cblas.h= + =libblas=, Debian package
@@ -283,6 +318,9 @@ generated =blas_config.hpp= and =lapack_config.hpp=) tell which one
 is available; test them with =#if (HAS_BLAS)=, not =#ifdef=.
 
 ** With Meson
+  :PROPERTIES:
+  :ID:       e413d2c3-eb86-417b-8360-274da49f805e
+  :END:
 
 #+begin_src sh :eval never
 meson setup build
@@ -304,6 +342,9 @@ meson test -C build --wrap='valgrind --leak-check=full --error-exitcode=1'
 #+end_src
 
 ** With CMake
+  :PROPERTIES:
+  :ID:       67041d5d-f877-488d-afe9-1a6ee27e5213
+  :END:
 
 #+begin_src sh :eval never
 cmake -S . -B build-cmake -G Ninja
@@ -327,6 +368,9 @@ Notes:
   =expr/v_eq_aMv_bv=.
 
 ** Using LinearAlgebra from another CMake project
+  :PROPERTIES:
+  :ID:       afa573cb-a3e6-49d8-a034-d62e3460dc21
+  :END:
 
 Install it:
 
@@ -346,8 +390,17 @@ location). The CBLAS and LAPACKE libraries found when LinearAlgebra
 was built are linked automatically.
 
 * Examples
+  :PROPERTIES:
+  :ID:       fa1f59e0-a98d-455c-9958-4da3346940a7
+  :END:
 ** Vector construction
+  :PROPERTIES:
+  :ID:       403725ea-407b-4df1-a480-cbb43c891bf7
+  :END:
 *** Some extra "constructors"
+  :PROPERTIES:
+  :ID:       e5f6ab7c-40d1-409a-be00-3b5fdbf2728b
+  :END:
 
 As this contructions is only available for "storable" vectors and not
 views they are defined using =functions= (and not usual constructors).
@@ -503,6 +556,9 @@ prints:
 #+END_example
 
 ** Matrix views 
+  :PROPERTIES:
+  :ID:       8ce27e37-93d5-4738-aec8-89e766f4bb4e
+  :END:
 
 #+BEGIN_SRC sh :wrap "src cpp :eval never" :results output :exports results
 cat $(pwd)/examples/matrix_view.cpp
@@ -646,6 +702,9 @@ main()
 #+END_src
 
 ** Conjugate gradients
+  :PROPERTIES:
+  :ID:       ce967975-0928-40dc-bdfe-8451d949503a
+  :END:
 
 This is only for demo purpose as a real implementation makes more sense with sparse matrices + a preconditioner.
 
@@ -776,6 +835,9 @@ true
 #+END_example
 
 ** Direct call to Lapack
+  :PROPERTIES:
+  :ID:       655a33d5-58af-4c07-a65f-4f7563010574
+  :END:
 
 #+BEGIN_SRC sh :wrap "src cpp :eval never" :results output :exports results
 cat $(pwd)/examples/lapack_potrf.cpp
@@ -876,9 +938,18 @@ v such that w=M.v :
 #+END_example
 
 * Reference
+  :PROPERTIES:
+  :ID:       7f61671f-ae6c-4fe3-b6bb-40b3abb25567
+  :END:
 
 ** Types
+  :PROPERTIES:
+  :ID:       6dfc6772-d103-4649-a7fc-16cf402f20b3
+  :END:
 *** Matrix types 
+  :PROPERTIES:
+  :ID:       87fa74b6-7a05-43b7-b6bb-ffa4bed95ac1
+  :END:
 
  Only =dense= matrices are defined (stored by columns, as Blas expects):
 
@@ -983,8 +1054,14 @@ auto view = create_matrix_view_strict_lower_triangular(M.as_const());
  are stored and not owned).
 
 ** Meta-Programming 
+  :PROPERTIES:
+  :ID:       265b96d3-68f2-4a87-a4ff-9dbc9e7f0c83
+  :END:
 
 *** Some size utils
+  :PROPERTIES:
+  :ID:       ac48fa89-a8c4-4c6c-865e-31060c759608
+  :END:
 
 *File*: [[file:src/LinearAlgebra/utils/size_utils.hpp][file:LinearAlgebra/utils/size_utils.hpp]]
 
@@ -1036,6 +1113,9 @@ Two =constexpr= functions:
 - =all_sizes_are_equal_p(...)= check that all sizes are equal
 
 *** Some generic matrix type predicates
+  :PROPERTIES:
+  :ID:       7b3be8a6-f23e-4a90-a3a6-cfb681653ad8
+  :END:
 
 *File:* [[file:src/LinearAlgebra/utils/sfinae_vmt_helpers.hpp][LinearAlgebra/utils/sfinae_vmt_helpers.hpp]]
 
@@ -1086,6 +1166,9 @@ static_assert(Is_Lower_Matrix_Storage_v<Symmetric_Matrix<double>>);
 #+END_SRC
 
 ** Functions
+  :PROPERTIES:
+  :ID:       3fcceb63-a8ac-4b04-8c21-be8fca00bfbb
+  :END:
 
 *** Aliasing 
     :PROPERTIES:
@@ -1189,8 +1272,14 @@ They can be used to create view, see [[id:907674bf-2cae-4a34-8061-b5039240e93b][
 
 
 * Design notes
+  :PROPERTIES:
+  :ID:       b9f0f9f7-e18e-4ee4-aa53-9a7abcaa964b
+  :END:
 
 ** Containers: CRTP and policies
+  :PROPERTIES:
+  :ID:       fad64c7d-7c61-4dae-9bb8-6838cb442f46
+  :END:
 
 Vectors and matrices are CRTP classes. Their behavior is defined by
 two policies, given by specializing =Crtp_Type_Traits=:
@@ -1210,6 +1299,9 @@ Vector_Crtp
 #+end_example
 
 ** No run-time simplification of scalars
+  :PROPERTIES:
+  :ID:       eaf4ba13-4522-48cf-a624-2557b82d5bb2
+  :END:
 
 Never simplify =alpha * x= into =x= because =alpha == 1= at run
 time. With an automatic differentiation scalar type, the derivative
@@ -1221,11 +1313,17 @@ canonical form of the expressions does with =Unit_Scalar= (see
 [[file:src/LinearAlgebra/expr/canonical_form.hpp][expr/canonical_form.hpp]]).
 
 ** Views are defined by begin and end
+  :PROPERTIES:
+  :ID:       6e778f5a-69a6-44a8-b4ae-d97a934be3ad
+  :END:
 
 A view is always defined by =[begin, end[=, never by =(begin, size)=:
 the view of =v= from 2 to 4 is ={v_2, v_3}=, not ={v_2, v_3, v_4, v_5}=.
 
 ** No object slicing
+  :PROPERTIES:
+  :ID:       c571ccfd-09f1-461c-bb73-362f6f30b555
+  :END:
 
 The Crtp interfaces (=Dense_Vector_Crtp=, =Dense_Matrix_Crtp=...)
 declare their constructors and assignment operators =protected=: an
@@ -1238,10 +1336,16 @@ slice the object.
   :END:
 
 ** TODO as_view()
+  :PROPERTIES:
+  :ID:       0fb280df-a955-43e1-b614-f5f35606139b
+  :END:
 
 Add =as_view()=, similar to =as_generic_view()=.
 
 ** TODO rebind() for views
+  :PROPERTIES:
+  :ID:       05daf68a-2652-448d-8adf-124526cfcab7
+  :END:
 
 Views can be built empty (=Default_Vector_View()=,
 =Default_Matrix_View()=...): add a =rebind()= method to make them
@@ -1249,6 +1353,9 @@ point to some data afterwards. Caveat: constness (a const view must
 not be rebound to non-const data, and conversely).
 
 ** TODO Examples of generic views
+  :PROPERTIES:
+  :ID:       b22429c3-989d-4298-9ba4-87e6a8125c6a
+  :END:
 
 Add examples of =as_generic_view()=, which eases the interfacing
 with non generic code (functions compiled in a =.cpp= file...).
@@ -1259,6 +1366,9 @@ with non generic code (functions compiled in a =.cpp= file...).
   :END:
 
 ** Resizable vector/matrix ?
+  :PROPERTIES:
+  :ID:       8b4e47fc-ae7d-4148-a782-5f8abb85e283
+  :END:
 
 In general vectors or matrices *cannot be resized*. 
 
@@ -1268,6 +1378,9 @@ complications both for the developer and the user who want to
 implement some generic routines.
 
 ** Expression Template 
+  :PROPERTIES:
+  :ID:       9b6344e9-9894-4bb0-80fa-d265afedb50a
+  :END:
 
 Only the master forms of the [[id:e82d6dc2-f96f-44fe-874a-4fab36da6edc][Supported expressions]] table are
 computed, possibly written in another way. An expression that has no
@@ -1286,6 +1399,9 @@ assign(V, _plus_, _product_, _product_, Scalar<double>(2), _transpose_, M, U, _p
 #+end_src
 
 ** Tiny objects & intrinsics
+  :PROPERTIES:
+  :ID:       7dbc77c4-31f9-415f-9776-e60c0dbd050f
+  :END:
 
 For the moment I have not introduced all the machinery that "manually"
 generates simd code.  This would have required a lot to be introduced,

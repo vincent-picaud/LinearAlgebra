@@ -9,3 +9,7 @@ subprojects/packagecache/
 /.cache/
 subprojects/.wraplock
 /build-cmake/
+
+# Generated when the project is published
+/doc/
+/index.org

@@ -9,13 +9,15 @@
 
 using namespace LinearAlgebra;
 
+// Dynamic sizes: a Tiny_* object would use the Static implementation
+//
 TEST(v_eq_aMv_bv, blas_gemv)
 {
   using T = double;
 
-  Tiny_Matrix<T, 3, 2> M;
+  Matrix<T> M(3, 2);
   Vector<T> y(3);
-  Tiny_Vector<T, 2> x;
+  Vector<T> x(2);
 
   M(0, 0) = 1;
   M(0, 1) = 0;
@@ -42,9 +44,9 @@ TEST(v_eq_aMv_bv, blas_gemv_transConj)
 {
   using T = std::complex<double>;
 
-  Tiny_Matrix<T, 2, 3> M;
+  Matrix<T> M(2, 3);
   Vector<T> y(3);
-  Tiny_Vector<T, 2> x;
+  Vector<T> x(2);
 
   M(0, 0) = T(1, 1);
   M(0, 1) = T(2, 0);
@@ -74,9 +76,9 @@ TEST(v_eq_aMv_bv, blas_symv)
 {
   using T = double;
 
-  Tiny_Symmetric_Matrix<T, 3> M;
+  Symmetric_Matrix<T> M(3, 3);
   Vector<T> y(3);
-  Tiny_Vector<T, 3> x;
+  Vector<T> x(3);
 
   M(0, 0) = 1;
   //  M(0, 1) = 0;
@@ -89,6 +91,8 @@ TEST(v_eq_aMv_bv, blas_symv)
 
   x[0] = 1;
   x[1] = 2;
+  x[2] = 3;
+  y    = 0;
 
   auto y_cpy_as_int = similar(Type_v<int>, y);
 

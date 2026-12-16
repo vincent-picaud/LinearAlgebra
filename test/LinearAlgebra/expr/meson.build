@@ -31,6 +31,7 @@ test_array = [
   'v_eq_aMv_generic',
   'v_eq_a_inv_Mv_generic',
   'M_eq_aMM_bM_generic',
+  'tiny_matrix_products',
 ]
 
 foreach test : test_array

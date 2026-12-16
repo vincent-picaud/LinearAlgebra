@@ -14,6 +14,7 @@
 #include "LinearAlgebra/utils/element_type.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
+#include "LinearAlgebra/utils/has_static_dimension.hpp"
 
 #include <cassert>
 
@@ -99,6 +100,44 @@ namespace LinearAlgebra
     {
       for (std::size_t i = n; i-- > 0;) solve_i(i, i + 1, n);
     }
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  //================================================================
+  //  Implementation: Static
+  //================================================================
+  //
+  // A static size: the generic loops, that the compiler can unroll,
+  // rather than a Blas call
+  //
+  template <typename V0_IMPL,
+            typename ALPHA_IMPL,
+            Matrix_Unary_Op_Enum OP1,
+            typename M1_IMPL,
+            typename V1_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
+         Dense_Vector_Crtp<V0_IMPL>& v0,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _inverse_t_,
+         const _matrix_unary_op_t_<OP1> op1,
+         const Dense_Matrix_Crtp<M1_IMPL>& M1,
+         const Dense_Vector_Crtp<V1_IMPL>& v1)
+    requires(Any_Has_Static_Dimension_v<V0_IMPL, M1_IMPL, V1_IMPL> and
+             (Is_Triangular_Matrix_v<M1_IMPL> or Is_Unit_Triangular_Matrix_v<M1_IMPL>))
+  {
+    assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+           v0.impl(),
+           _product_,
+           _product_,
+           alpha.impl(),
+           _inverse_,
+           op1,
+           M1.impl(),
+           v1.impl());
 
     DEBUG_SET_SELECTED(selected);
   }

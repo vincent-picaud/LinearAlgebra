@@ -97,7 +97,8 @@ la_add_tests(expr
   expression_forms
   v_eq_aMv_generic
   v_eq_a_inv_Mv_generic
-  M_eq_aMM_bM_generic)
+  M_eq_aMM_bM_generic
+  tiny_matrix_products)
 
 la_add_tests(metaexpr
   metaexpr_crtp

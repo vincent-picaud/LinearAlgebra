@@ -14,6 +14,7 @@
 #include "LinearAlgebra/utils/element_type.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
+#include "LinearAlgebra/utils/has_static_dimension.hpp"
 
 #include <cassert>
 
@@ -95,6 +96,63 @@ namespace LinearAlgebra
           M0_rw(i, j) = b * T(m0) + a * sum;
         },
         M0.impl());
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  //================================================================
+  //  Implementation: Static
+  //================================================================
+  //
+  // A static size: the generic loops, that the compiler can unroll,
+  // rather than a Blas call
+  //
+  // CAVEAT: the requires-clause repeats the one of the Generic
+  //         implementation. Checking that the Generic call is valid
+  //         instead (requires { assign(Expr_Selector<Generic>{},...) })
+  //         makes the constraint depend on itself.
+  //
+  template <typename M0_IMPL,
+            typename ALPHA_IMPL,
+            Matrix_Unary_Op_Enum OP1,
+            typename M1_IMPL,
+            Matrix_Unary_Op_Enum OP2,
+            typename M2_IMPL,
+            typename BETA_IMPL,
+            typename M3_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Static> selected,
+         Dense_Matrix_Crtp<M0_IMPL>& M0,
+         const _plus_t_,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _matrix_unary_op_t_<OP1> op1,
+         const Dense_Matrix_Crtp<M1_IMPL>& M1,
+         const _matrix_unary_op_t_<OP2> op2,
+         const Dense_Matrix_Crtp<M2_IMPL>& M2,
+         const _product_t_,
+         const Scalar_Crtp<BETA_IMPL>& beta,
+         const Dense_Matrix_Crtp<M3_IMPL>& M3)
+    requires(Any_Has_Static_Dimension_v<M0_IMPL, M1_IMPL, M2_IMPL, M3_IMPL> and
+             Is_Full_Matrix_v<M1_IMPL> and Is_Full_Matrix_v<M2_IMPL> and
+             ((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
+              (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>)) and
+             requires { assign(M0.impl(), M3.impl()); })
+  {
+    assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+           M0.impl(),
+           _plus_,
+           _product_,
+           _product_,
+           alpha.impl(),
+           op1,
+           M1.impl(),
+           op2,
+           M2.impl(),
+           _product_,
+           beta.impl(),
+           M3.impl());
 
     DEBUG_SET_SELECTED(selected);
   }

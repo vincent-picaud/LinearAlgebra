@@ -21,7 +21,8 @@ TEST(metaExpr_V0_assign_alpha_op_M_VX_header, blas_trmv)
 
   DEBUG_RESET_SELECTED();
   assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, V);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V[0], 8);
   EXPECT_EQ(V[1], 6);

@@ -32,7 +32,6 @@ cpp = meson.get_compiler('cpp')
 #find lapack lib
 #-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 #
-lapack_lib = cpp.find_library('lapacke', required: false) 
 lapack_include = '#include <lapacke.h>'
 
 #try to compile and link with it
@@ -43,38 +42,45 @@ lapack_include = '#include <lapacke.h>'
 #has_lapack is used by test/, examples/ and sandbox/ to skip the
 #targets that need lapacke
 #
+#Lapack needs Blas (is_lapack_supported_scalar.hpp uses the Blas
+#headers): no Blas, no Lapack.
+#
 has_lapack = false
 
-if cpp.links(lapack_include+'''
-   int main() 
-   {
-  // double v[6] = {1, 3, 5, 2, 4, 6};
-  // lapack_dnrm2(6,v,1);
-  return 0;
-   }''', dependencies: lapack_lib, name: 'LAPACK') # note: name is used for printed message
+if get_option('lapack').disabled() or not has_blas
+  lapack_lib = dependency('', required : false)  # a "not found" dependency
+else
+  lapack_lib = cpp.find_library('lapacke', required : false)
 
-  has_lapack = true
-  lapack_config.set('HAS_LAPACK','true')
-  lapack_config.set('LAPACK_INCLUDE',lapack_include)
-  lapack_config.set('LAPACK_COMPLEX','''
+  if cpp.links(lapack_include+'''
+     int main()
+     {
+       return 0;
+     }''', dependencies: lapack_lib, name: 'LAPACK') # note: name is used for printed message
+
+    has_lapack = true
+    lapack_config.set('HAS_LAPACK','true')
+    lapack_config.set('LAPACK_INCLUDE',lapack_include)
+    lapack_config.set('LAPACK_COMPLEX','''
 #define LAPACK_COMPLEX_CUSTOM
 #include <complex>
 #define lapack_complex_float std::complex<float>
 #define lapack_complex_double std::complex<double>
    	''')
-
-endif
-
-if not lapack_lib.found()
-  message('try to find another lapack lib')
+  endif
 endif
 
 #################################################################
 #Generate configure file
 #################################################################
 #
-if not lapack_lib.found()
-  warning('Lapack library NOT found... compiling without it')
+if get_option('lapack').enabled() and not has_lapack
+  error('Lapack library NOT found (or Blas disabled), but -Dlapack=enabled')
+endif
+
+if not has_lapack
+  warning('compiling without Lapack')
+  lapack_lib = dependency('', required : false)  # do not link with it
 endif
 
 configure_file(input : 'lapack_config.hpp.in',

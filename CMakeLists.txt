@@ -32,6 +32,12 @@ include(GNUInstallDirs)
 option(LINEARALGEBRA_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(LINEARALGEBRA_BUILD_EXAMPLES "Build the examples and the sandbox" ${PROJECT_IS_TOP_LEVEL})
 
+# Blas and Lapack are used if they are found; set these options to OFF
+# to build without them (same as meson -Dblas=disabled -Dlapack=disabled)
+#
+option(LINEARALGEBRA_USE_BLAS "Use a CBLAS library, if found" ON)
+option(LINEARALGEBRA_USE_LAPACK "Use LAPACKE, if found (needs Blas)" ON)
+
 add_subdirectory(src)
 
 if(LINEARALGEBRA_BUILD_TESTS)

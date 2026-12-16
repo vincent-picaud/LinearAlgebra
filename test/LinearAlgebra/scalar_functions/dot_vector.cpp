@@ -55,7 +55,8 @@ TEST(dot, vector_1_blas)
 
   EXPECT_EQ(dot(V1, V2), 5 * 2 * 3);
 
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 }
 
 TEST(dot, vector_complex_blas)
@@ -73,5 +74,6 @@ TEST(dot, vector_complex_blas)
   // hermitian inner product: sum conj(V1_i).V2_i
   EXPECT_EQ(dot(V1, V2), 5. * std::conj(T(0, 2)) * T(3, 1));
 
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 }

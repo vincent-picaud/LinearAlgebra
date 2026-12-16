@@ -30,7 +30,8 @@ TEST(v_eq_aMv_bv, blas_gemv)
   DEBUG_RESET_SELECTED();
   assign(
       y, _plus_, _product_, _product_, Scalar<T>(2), _identity_, M, x, _product_, Scalar<T>(0), y);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(y[0], 2 * x[0]);
   EXPECT_EQ(y[1], 2 * x[1]);
@@ -61,7 +62,8 @@ TEST(v_eq_aMv_bv, blas_gemv_transConj)
   DEBUG_RESET_SELECTED();
   assign(
       y, _plus_, _product_, _product_, Scalar<T>(2), _transConj_, M, x, _product_, Scalar<T>(0), y);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(y[0], T(2, -2));
   EXPECT_EQ(y[1], T(0, 2));
@@ -93,7 +95,8 @@ TEST(v_eq_aMv_bv, blas_symv)
   DEBUG_RESET_SELECTED();
   assign(
       y, _plus_, _product_, _product_, Scalar<T>(2), _identity_, M, x, _product_, Scalar<T>(0), y);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   // y_cpy_as_int = 2 * transpose(M) * x + 0 * y_cpy_as_int;
   // EXPECT_EQ(y, y_cpy_as_int);

@@ -44,7 +44,8 @@ TEST(V_assign_V, copy_blas)
 
   DEBUG_RESET_SELECTED();
   assign(w, v);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(v[0], 1);
   EXPECT_EQ(v[1], 2);

@@ -21,7 +21,8 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_trmv)
 
   DEBUG_RESET_SELECTED();
   assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, V);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V[0], 8);
   EXPECT_EQ(V[1], 6);
@@ -36,7 +37,8 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_trmv)
 
   DEBUG_RESET_SELECTED();
   assign(W, _product_, _product_, Scalar<double>(2), _identity_, L, W);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V, W);
 }
@@ -51,7 +53,8 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_trsv)
 
   DEBUG_RESET_SELECTED();
   assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, V);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V[0], 8);
   EXPECT_EQ(V[1], 6);
@@ -60,7 +63,8 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_trsv)
 
   DEBUG_RESET_SELECTED();
   assign(V, _product_, _product_, Scalar<double>(0.5), _identity_, _inverse_, U, V);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V[0], 1);
   EXPECT_EQ(V[1], 1);
@@ -80,7 +84,8 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_gemv)
 
   DEBUG_RESET_SELECTED();
   assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, W);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V[0], 8);
   EXPECT_EQ(V[1], 8);
@@ -100,7 +105,8 @@ TEST(expr_V0_assign_alpha_op_M_VX_header, blas_symv)
 
   DEBUG_RESET_SELECTED();
   assign(V, _product_, _product_, Scalar<double>(2), _identity_, U, W);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(V[0], 10);
   EXPECT_EQ(V[1], 8);

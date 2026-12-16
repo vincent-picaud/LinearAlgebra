@@ -25,7 +25,8 @@ TEST(X0_Eq_AX0, vector_blas)
 
   DEBUG_RESET_SELECTED();
   assign(v, _product_, Scalar(3), v);
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Blas);
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 
   EXPECT_EQ(v[0], 3 * 1);
   EXPECT_EQ(v[1], 3 * 2);

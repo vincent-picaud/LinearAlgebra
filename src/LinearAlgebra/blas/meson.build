@@ -37,7 +37,6 @@ cpp = meson.get_compiler('cpp')
 #
 
 
-blas_lib = cpp.find_library('blas', required: false) 
 blas_include = '#include <cblas.h>'
 
 # try to compile and link with it
@@ -49,30 +48,36 @@ blas_include = '#include <cblas.h>'
 #
 has_blas = false
 
-if cpp.links(blas_include+'''
-   int main() 
-   {
-     double v[6] = {1, 3, 5, 2, 4, 6};
-     cblas_dnrm2(6,v,1);
-     return 0;
-   }''', dependencies: blas_lib, name: 'CBLAS')
+if get_option('blas').disabled()
+  blas_lib = dependency('', required : false)  # a "not found" dependency
+else
+  blas_lib = cpp.find_library('blas', required : false)
 
-  has_blas = true
-  blas_config.set('HAS_BLAS','true')
-  blas_config.set('BLAS_INCLUDE',blas_include)
-endif
+  if cpp.links(blas_include+'''
+     int main()
+     {
+       double v[6] = {1, 3, 5, 2, 4, 6};
+       cblas_dnrm2(6,v,1);
+       return 0;
+     }''', dependencies: blas_lib, name: 'CBLAS')
 
-
-if not blas_lib.found()
-  message('try to find another cblas lib')
+    has_blas = true
+    blas_config.set('HAS_BLAS','true')
+    blas_config.set('BLAS_INCLUDE',blas_include)
+  endif
 endif
 
 #################################################################
 # Generate configure file
 #################################################################
 #
-if not blas_lib.found()
-  warning('Blas library NOT found... compiling without it')
+if get_option('blas').enabled() and not has_blas
+  error('Blas library NOT found, but -Dblas=enabled')
+endif
+
+if not has_blas
+  warning('compiling without Blas')
+  blas_lib = dependency('', required : false)  # do not link with it
 endif
 
 configure_file(input : 'blas_config.hpp.in',

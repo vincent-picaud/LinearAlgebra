@@ -1,0 +1,10 @@
+# Usage: meson setup build -Dblas=disabled
+#
+# auto: use the library if it is found (default)
+# enabled: fail if the library is not found
+# disabled: do not use it, even if it is found
+#
+option('blas', type : 'feature', value : 'auto',
+       description : 'Use a CBLAS library')
+option('lapack', type : 'feature', value : 'auto',
+       description : 'Use LAPACKE (needs Blas)')

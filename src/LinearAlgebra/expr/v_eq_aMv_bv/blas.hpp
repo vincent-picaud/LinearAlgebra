@@ -2,7 +2,7 @@
 
 #include "LinearAlgebra/blas/blas.hpp"
 
-#ifdef HAS_BLAS
+#if (HAS_BLAS)
 
 #include "LinearAlgebra/expr/copy.hpp"
 #include "LinearAlgebra/utils/always.hpp"
@@ -93,6 +93,4 @@ namespace LinearAlgebra
   }
 }  // namespace LinearAlgebra
 
-#elif
-#error debug
 #endif

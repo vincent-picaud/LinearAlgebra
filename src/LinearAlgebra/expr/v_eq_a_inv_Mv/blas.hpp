@@ -2,7 +2,7 @@
 
 #include "LinearAlgebra/blas/blas.hpp"
 
-#ifdef HAS_BLAS
+#if (HAS_BLAS)
 
 #include "LinearAlgebra/dense/memory_chunk_aliasing_p.hpp"
 #include "LinearAlgebra/expr/copy.hpp"

@@ -1,10 +1,11 @@
-#if defined(HAS_BLAS)
-
 #pragma once
+
+#include "LinearAlgebra/blas/blas.hpp"
+
+#if (HAS_BLAS)
 
 #include "LinearAlgebra/expr/copy.hpp"
 
-#include "LinearAlgebra/blas/blas.hpp"
 #include "LinearAlgebra/blas/subroutines_dense.hpp"
 #include "LinearAlgebra/utils/always.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"

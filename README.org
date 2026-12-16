@@ -239,6 +239,28 @@ for instance:
 | =w = inverse(L) * w=           | =v0 = alpha op(M)^-1 v1=, =alpha = 1=   |
 | =C = 2 * A * transpose(B) + C= | =M0 = alpha op(M1) op(M2) + beta M3=   |
 
+The scalar functions are dispatched the same way (Static, then Blas,
+then Generic):
+
+| Function                 | Static (=Tiny_*=) | Blas                                | Generic |
+|--------------------------+-------------------+-------------------------------------+---------|
+| =dot(v0, v1)=            | ✓                 | =dot= (real), =dotc= (complex)      | ✓       |
+| =norm_2(v)=              | ✓                 | =nrm2=                              | ✓       |
+| =squared_norm_2(v)=      | ✓                 | =nrm2=, then squared                | ✓       |
+| =dist_2(v0, v1)=         | ✓                 |                                     | ✓       |
+| =squared_dist_2(v0, v1)= | ✓                 |                                     | ✓       |
+| =norm_inf(X)=            |                   |                                     | ✓       |
+| =min(X)=, =max(X)=       |                   |                                     | ✓       |
+
+Notes:
+- the Blas column applies to the same element types as above,
+- =dot= conjugates its first argument when the elements are complex,
+  in every implementation,
+- =norm_inf(X)= is the largest =|x_i|= over all the elements, also
+  for a matrix (not the induced matrix norm); for a complex element,
+  =|re| + |im|= is used, the Blas =i?amax= convention,
+- the headers are in [[file:src/LinearAlgebra/scalar_functions/][src/LinearAlgebra/scalar_functions/]].
+
 * Build
 
 The library can be built either with [[https://mesonbuild.com/][Meson]] or with [[https://cmake.org/][CMake]]. Both

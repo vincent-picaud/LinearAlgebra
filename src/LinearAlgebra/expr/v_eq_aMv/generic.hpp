@@ -12,10 +12,11 @@
 #include "LinearAlgebra/dense/vector_similar.hpp"
 #include "LinearAlgebra/expr/expr.hpp"
 #include "LinearAlgebra/utils/element_type.hpp"
+#include "LinearAlgebra/utils/has_static_dimension.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
 
-#include "LinearAlgebra/utils/has_static_dimension.hpp"
 #include <algorithm>
+#include <complex>
 
 namespace LinearAlgebra
 {
@@ -31,6 +32,9 @@ namespace LinearAlgebra
     // - hermitian M:  M(j, i) = conj(m), i != j
     // - unit triangular M: M(i, i) = 1 (strict storage mask)
     // - any other M: 0
+    //
+    // For a hermitian M, the imaginary part of the stored diagonal is
+    // ignored (taken as 0), the Blas (hemv) and Lapack convention.
     //
     // An element x of M at (i, j) is an element op(x) of op(M) at (i, j),
     // or at (j, i) if op transposes; op(x) is conj(x) if op conjugates.
@@ -65,6 +69,16 @@ namespace LinearAlgebra
       scan_indexed(
           [&](const std::size_t i, const std::size_t j, const auto& m)
           {
+            if constexpr (Is_Hermitian_Matrix_v<M_IMPL>)
+            {
+              using std::real;
+              if (i == j)
+              {
+                add_element(i, i, real(m));
+                return;
+              }
+            }
+
             add_element(i, j, m);
 
             if (i != j)

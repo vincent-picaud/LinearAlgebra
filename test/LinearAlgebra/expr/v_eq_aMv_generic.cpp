@@ -222,3 +222,27 @@ TEST(v_eq_aMv_generic, int_elements)
   for (std::size_t j = 0; j < 2; ++j)
     EXPECT_EQ(w[j], 5 * (M(0, j) + M(1, j) + M(2, j))) << "j = " << j;
 }
+
+// Hermitian M: the imaginary part of the stored diagonal is ignored
+// (Blas hemv and Lapack convention)
+TEST(v_eq_aMv_generic, hermitian_diagonal_imaginary_part_ignored)
+{
+  Hermitian_Matrix<C> H(n, n), H_real_diagonal(n, n);
+  fill_indexed([](const std::size_t i, const std::size_t j)
+               { return i == j ? C(g(i, i).real(), 7) : g(i, j); },
+               H);
+  fill_indexed([](const std::size_t i, const std::size_t j)
+               { return i == j ? C(g(i, i).real(), 0) : g(i, j); },
+               H_real_diagonal);
+
+  const auto v1 = make_vector(1);
+  Vector<C> v0(n), v0_ref(n);
+
+  v0     = H * v1;
+  v0_ref = H_real_diagonal * v1;
+  for (std::size_t i = 0; i < n; ++i) EXPECT_EQ(v0[i], v0_ref[i]) << "i = " << i;
+
+  // and equal to the reference built from the mathematical matrix
+  const auto expected = reference(f_hermitian, Matrix_Unary_Op_Enum::Identity, 1, v1, 0, v1);
+  for (std::size_t i = 0; i < n; ++i) EXPECT_EQ(v0[i], expected[i]) << "i = " << i;
+}

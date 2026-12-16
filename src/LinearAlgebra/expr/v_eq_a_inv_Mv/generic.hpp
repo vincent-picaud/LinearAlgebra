@@ -12,9 +12,9 @@
 #include "LinearAlgebra/expr/copy.hpp"
 #include "LinearAlgebra/expr/expr.hpp"
 #include "LinearAlgebra/utils/element_type.hpp"
+#include "LinearAlgebra/utils/has_static_dimension.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
-#include "LinearAlgebra/utils/has_static_dimension.hpp"
 
 #include <cassert>
 

@@ -1,5 +1,3 @@
-// TODO: to put into the Blas namespace
-//
 #pragma once
 
 #include "LinearAlgebra/blas/blas_config.hpp"

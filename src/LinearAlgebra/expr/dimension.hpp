@@ -7,6 +7,9 @@
 #include "LinearAlgebra/dense/vector_crtp.hpp"
 #include "LinearAlgebra/expr/expr_tags.hpp"
 #include "LinearAlgebra/utils/is_std_integral_constant.hpp"
+#include "LinearAlgebra/utils/size_utils.hpp"
+
+#include <utility>
 
 namespace LinearAlgebra
 {
@@ -84,18 +87,25 @@ namespace LinearAlgebra
       return Matrix_Dimension_Predicate<I0_SIZE, J0_SIZE>{dim.I_size(), dim.J_size()};
   }
 
-  // TODO: chose static size if any (here we systematically chose the first one).
+  // The sum keeps the static size of an operand, if any
   template <typename I0_SIZE, typename J0_SIZE, typename I1_SIZE, typename J1_SIZE>
-  Matrix_Dimension_Predicate<I0_SIZE, J0_SIZE>
+  auto
   operator+(const Matrix_Dimension_Predicate<I0_SIZE, J0_SIZE>& M0_dimension,
             const Matrix_Dimension_Predicate<I1_SIZE, J1_SIZE>& M1_dimension) noexcept
   {
+    using I_SIZE =
+        decltype(get_static_size_if_any(std::declval<I0_SIZE>(), std::declval<I1_SIZE>()));
+    using J_SIZE =
+        decltype(get_static_size_if_any(std::declval<J0_SIZE>(), std::declval<J1_SIZE>()));
+    using return_type = Matrix_Dimension_Predicate<I_SIZE, J_SIZE>;
+
     if (M0_dimension and M1_dimension and M0_dimension.I_size() == M1_dimension.I_size() and
         M0_dimension.J_size() == M1_dimension.J_size())
     {
-      return {M0_dimension.I_size(), M0_dimension.J_size()};
+      return return_type{get_static_size_if_any(M0_dimension.I_size(), M1_dimension.I_size()),
+                         get_static_size_if_any(M0_dimension.J_size(), M1_dimension.J_size())};
     }
-    return {};
+    return return_type{};
   }
 
   template <typename I0_SIZE, typename J0_SIZE, typename I1_SIZE, typename J1_SIZE>
@@ -149,17 +159,20 @@ namespace LinearAlgebra
     return return_type{V.size()};
   }
 
-  // TODO: chose static size if any (here we systematically chose the first one).
+  // The sum keeps the static size of an operand, if any
   template <typename SIZE0, typename SIZE1>
-  Vector_Dimension_Predicate<SIZE0>
+  auto
   operator+(const Vector_Dimension_Predicate<SIZE0>& V0_dimension,
             const Vector_Dimension_Predicate<SIZE1>& V1_dimension) noexcept
   {
+    using SIZE = decltype(get_static_size_if_any(std::declval<SIZE0>(), std::declval<SIZE1>()));
+    using return_type = Vector_Dimension_Predicate<SIZE>;
+
     if (V0_dimension and V1_dimension and V0_dimension.size() == V1_dimension.size())
     {
-      return {V0_dimension.size()};
+      return return_type{get_static_size_if_any(V0_dimension.size(), V1_dimension.size())};
     }
-    return {};
+    return return_type{};
   }
 
   template <typename SIZE0, typename SIZE1>

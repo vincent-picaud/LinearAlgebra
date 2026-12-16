@@ -1,4 +1,3 @@
-// TODO: for hermitian matrices, check that diagonal is real
 #pragma once
 
 #define HAS_MATRIX

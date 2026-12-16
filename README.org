@@ -44,8 +44,6 @@
   - [[#views-are-defined-by-begin-and-end][Views are defined by begin and end]]
   - [[#no-object-slicing][No object slicing]]
 - [[#roadmap][Roadmap]]
-  - [[#generic-implementation-of-v--alpha-opm-1-v][Generic implementation of v = alpha op(M)^-1 v]]
-  - [[#generic-implementation-of-m--alpha-opa-opb--beta-c][Generic implementation of M = alpha op(A) op(B) + beta C]]
   - [[#tiny-matrices-use-the-generic-matrix-vector-product][Tiny matrices: use the generic matrix-vector product]]
   - [[#as_view][as_view()]]
   - [[#rebind-for-views][rebind() for views]]
@@ -179,9 +177,6 @@ so does =v = 2 * M * w= with =int= elements.
 
 - *Only the master forms are supported*: =w = M * M * v= does not
   compile, you must write the intermediate vector yourself.
-- *Some forms need Blas*: =v = alpha op(M)^-1 w= and the matrix
-  products =M0 = alpha op(M1) op(M2) + beta M3= have no generic
-  implementation yet (see [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]]).
 - *Aliasing with Blas*: when Blas is used, the destination cannot be
   a factor of a product. =w = S * w= fails an assertion in debug mode;
   write =u = S * w= then =w = u=.
@@ -211,8 +206,8 @@ structure and every =op=.
 | =X0 = alpha X1 + X2=                 | ✓                 |                                                                                         | ✓       |
 | =v0 = alpha op(M) v1=                |                   | =gemv= (full), =symv= (symmetric), =trmv= (triangular, unit triangular)                 | ✓       |
 | =v0 = alpha op(M) v1 + beta v2=      |                   | =gemv= (full), =symv= (symmetric)                                                       | ✓       |
-| =v0 = alpha op(M)^-1 v1=             |                   | =trsv= (triangular, unit triangular)                                                    |         |
-| =M0 = alpha op(M1) op(M2) + beta M3= |                   | =gemm= (all full, =op= without =conjugate=), =syrk= (=M0= symmetric, =M2= = =M1=, one =op= is =transpose=) |         |
+| =v0 = alpha op(M)^-1 v1=             |                   | =trsv= (triangular, unit triangular)                                                    | ✓ (triangular, unit triangular) |
+| =M0 = alpha op(M1) op(M2) + beta M3= |                   | =gemm= (all full, =op= without =conjugate=), =syrk= (=M0= symmetric, =M2= = =M1=, one =op= is =transpose=) | ✓ (=M1=, =M2= full; =M0=, =M3= full or symmetric) |
 
 Notes:
 - the Blas column only applies to =float=, =double=,
@@ -220,6 +215,8 @@ Notes:
   that CBLAS supports (=conjugate= alone is not one of them),
 - a =Tiny_*= object currently uses Blas for the matrix-vector
   products (see [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]]),
+- for a symmetric =M0=, the generic matrix product only computes the
+  stored triangle: =op(M1) op(M2)= must be symmetric,
 - the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
   =copy.hpp=, =X_eq_aX.hpp=, =X_eq_neg_X.hpp=, =X0_eq_aX1_X2.hpp=,
   =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp= and
@@ -280,9 +277,10 @@ The tests use [[https://github.com/google/googletest][googletest]] 1.18.0, downl
 
 If CBLAS or LAPACKE is not found, the library is built without it and
 the corresponding tests, examples and sandbox programs are skipped.
-The macros =HAS_BLAS= and =HAS_LAPACK= (1 or 0, defined by the
+LAPACKE needs CBLAS: without CBLAS, LAPACKE is not used either. The
+macros =HAS_BLAS= and =HAS_LAPACK= (=true= or =false=, defined by the
 generated =blas_config.hpp= and =lapack_config.hpp=) tell which one
-is available.
+is available; test them with =#if (HAS_BLAS)=, not =#ifdef=.
 
 ** With Meson
 
@@ -290,6 +288,14 @@ is available.
 meson setup build
 meson compile -C build
 meson test -C build
+#+end_src
+
+The options =blas= and =lapack= take the values =auto= (default: use
+the library if it is found), =enabled= (fail if it is not found) or
+=disabled= (do not use it). For instance, to build and test without
+Blas, hence with the generic implementations only:
+#+begin_src sh :eval never
+meson setup build-noblas -Dblas=disabled
 #+end_src
 
 To check memory errors and leaks with [[https://valgrind.org/][Valgrind]]:
@@ -314,6 +320,9 @@ Notes:
 - options (=ON= by default when LinearAlgebra is the top-level
   project): =LINEARALGEBRA_BUILD_TESTS= and
   =LINEARALGEBRA_BUILD_EXAMPLES= (examples and sandbox),
+- options =LINEARALGEBRA_USE_BLAS= and =LINEARALGEBRA_USE_LAPACK=
+  (=ON= by default: use the library if it is found); set
+  =-DLINEARALGEBRA_USE_BLAS=OFF= to build without Blas,
 - ctest test names are =<directory>/<name>=, for instance
   =expr/v_eq_aMv_bv=.
 
@@ -1227,21 +1236,6 @@ slice the object.
   :PROPERTIES:
   :ID:       c2eb3a12-2b77-45bf-9aef-4453aef39bd9
   :END:
-
-** TODO Generic implementation of v = alpha op(M)^-1 v
-
-Only a Blas implementation exists (=trsv=, see
-[[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/blas.hpp][expr/v_eq_a_inv_Mv/blas.hpp]]): =op = conjugate=, element
-types not supported by Blas (=int=...) or a build without Blas are
-not available. Add a Generic implementation on the same principle as
-[[file:src/LinearAlgebra/expr/v_eq_aMv/generic.hpp][expr/v_eq_aMv/generic.hpp]] (the matrix seen as the sum of its stored
-elements).
-
-** TODO Generic implementation of M = alpha op(A) op(B) + beta C
-
-Same situation for the matrix-matrix product: only Blas
-implementations exist (=gemm=, =syrk=, see
-[[file:src/LinearAlgebra/expr/M_eq_aMM_bM/blas.hpp][expr/M_eq_aMM_bM/blas.hpp]]).
 
 ** TODO Tiny matrices: use the generic matrix-vector product
 

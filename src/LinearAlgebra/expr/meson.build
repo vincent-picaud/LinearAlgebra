@@ -60,7 +60,8 @@ LinearAlgebra_headers += [
   # ================================================================
   #
   'expr/M_eq_aMM_bM.hpp', 
-  'expr/M_eq_aMM_bM/blas.hpp', 
+  'expr/M_eq_aMM_bM/blas.hpp',
+  'expr/M_eq_aMM_bM/generic.hpp',
 
   # ================================================================
   # v_eq_aMv_bv
@@ -84,6 +85,7 @@ LinearAlgebra_headers += [
   #
   'expr/v_eq_a_inv_Mv.hpp',
   'expr/v_eq_a_inv_Mv/blas.hpp',
+  'expr/v_eq_a_inv_Mv/generic.hpp',
 
 
   # ################################################################

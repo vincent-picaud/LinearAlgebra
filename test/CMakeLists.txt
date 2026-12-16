@@ -95,7 +95,9 @@ la_add_tests(expr
   X_eq_neg_X
   X0_eq_aX1_X2
   expression_forms
-  v_eq_aMv_generic)
+  v_eq_aMv_generic
+  v_eq_a_inv_Mv_generic
+  M_eq_aMM_bM_generic)
 
 la_add_tests(metaexpr
   metaexpr_crtp

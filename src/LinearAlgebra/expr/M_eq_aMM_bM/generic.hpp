@@ -1,0 +1,101 @@
+// Generic implementation of M0 = alpha op1(M1) op2(M2) + beta M3
+//
+// Used when Blas does not apply: op = _conjugate_ (not in the standard
+// CBLAS), element types not supported by Blas (int...), a symmetric
+// M0 that is not a syrk case, or no Blas at all.
+//
+#pragma once
+
+#include "LinearAlgebra/dense/matrix_crtp.hpp"
+#include "LinearAlgebra/dense/matrix_scan.hpp"
+#include "LinearAlgebra/dense/memory_chunk_aliasing_p.hpp"
+#include "LinearAlgebra/expr/copy.hpp"
+#include "LinearAlgebra/expr/expr.hpp"
+#include "LinearAlgebra/utils/element_type.hpp"
+#include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
+#include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
+
+#include <cassert>
+
+namespace LinearAlgebra
+{
+  //================================================================
+  //  Implementation: Generic
+  //================================================================
+  //
+  // M0 = alpha op1(M1) op2(M2) + beta M3
+  //
+  // where:
+  // - M1, M2: full matrices
+  // - M0, M3: full matrices, or symmetric matrices with the same
+  //   storage. For a symmetric M0, only its stored triangle is
+  //   computed: op1(M1) op2(M2) must be symmetric.
+  //
+  // Each stored element of M0 is computed from the same element of
+  // M3: M0 can be M3.
+  //
+  template <typename M0_IMPL,
+            typename ALPHA_IMPL,
+            Matrix_Unary_Op_Enum OP1,
+            typename M1_IMPL,
+            Matrix_Unary_Op_Enum OP2,
+            typename M2_IMPL,
+            typename BETA_IMPL,
+            typename M3_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Generic> selected,
+         Dense_Matrix_Crtp<M0_IMPL>& M0,
+         const _plus_t_,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _matrix_unary_op_t_<OP1> op1,
+         const Dense_Matrix_Crtp<M1_IMPL>& M1,
+         const _matrix_unary_op_t_<OP2> op2,
+         const Dense_Matrix_Crtp<M2_IMPL>& M2,
+         const _product_t_,
+         const Scalar_Crtp<BETA_IMPL>& beta,
+         const Dense_Matrix_Crtp<M3_IMPL>& M3)
+    requires(Is_Full_Matrix_v<M1_IMPL> and Is_Full_Matrix_v<M2_IMPL> and
+             ((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
+              (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>)) and
+             requires { assign(M0.impl(), M3.impl()); })
+  {
+    if (not same_mathematical_object_p(M0.impl(), M3.impl()))
+    {
+      assign(M0.impl(), M3.impl());
+    }
+
+    assert(are_not_aliased_p(M0.impl(), M1.impl()) and are_not_aliased_p(M0.impl(), M2.impl()));
+
+    using T     = Element_Type_t<M0_IMPL>;
+    const T a   = alpha.value();
+    const T b   = beta.value();
+    auto& M0_rw = M0.impl();
+
+    constexpr bool transpose1 = does_it_transpose_matrix_dimension(_matrix_unary_op_t_<OP1>{});
+    constexpr bool transpose2 = does_it_transpose_matrix_dimension(_matrix_unary_op_t_<OP2>{});
+
+    // op1(M1)_ik and op2(M2)_kj
+    auto op1_M1 = [&](const std::size_t i, const std::size_t k) -> T
+    { return transform_scalar(op1, T(transpose1 ? M1(k, i) : M1(i, k))); };
+    auto op2_M2 = [&](const std::size_t k, const std::size_t j) -> T
+    { return transform_scalar(op2, T(transpose2 ? M2(j, k) : M2(k, j))); };
+
+    const std::size_t K = transpose1 ? M1.I_size() : M1.J_size();
+
+    // scan_indexed visits the stored elements of M0 only; the
+    // element m0 = M0(i, j) is overwritten through M0_rw
+    scan_indexed(
+        [&](const std::size_t i, const std::size_t j, const auto& m0)
+        {
+          T sum = 0;
+          for (std::size_t k = 0; k < K; ++k) sum += op1_M1(i, k) * op2_M2(k, j);
+
+          M0_rw(i, j) = b * T(m0) + a * sum;
+        },
+        M0.impl());
+
+    DEBUG_SET_SELECTED(selected);
+  }
+}  // namespace LinearAlgebra

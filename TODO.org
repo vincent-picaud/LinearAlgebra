@@ -1,0 +1,68 @@
+#+Title: LinearAlgebra: what remains to be done
+
+* Extend the generic implementations
+
+** TODO M0 = alpha op1(M1) op2(M2) + beta M3: structured M1, M2
+
+=M1= and =M2= must be full matrices (see
+[[file:src/LinearAlgebra/expr/M_eq_aMM_bM/generic.hpp][expr/M_eq_aMM_bM/generic.hpp]]). Accept symmetric, hermitian and
+triangular matrices, as the generic matrix-vector product already
+does ([[file:src/LinearAlgebra/expr/v_eq_aMv/generic.hpp][expr/v_eq_aMv/generic.hpp]]: the matrix seen as the sum of its
+stored elements).
+
+** TODO M0 = alpha op1(M1) op2(M2) + beta M3: hermitian M0
+
+=M0= and =M3= must be full or symmetric. Accept hermitian matrices,
+for instance =H = A * transConj(A) + H=: compute the stored triangle
+only, with a real diagonal.
+
+** TODO v0 = alpha op(M1)^-1 v1: rectangular M1
+
+=M1= must be square (an assertion checks it, as in the Blas
+implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][expr/v_eq_a_inv_Mv/generic.hpp]]).
+
+* Blas subroutines not used yet
+
+The generic implementations already cover these cases: Blas would
+only make them faster.
+
+** TODO axpy for X0 = alpha X1 + X2
+
+** TODO hemv and herk for hermitian matrices
+
+=hemv= for =v = alpha op(H) v (+ beta v)=, =herk= for a hermitian
+=M0= (see above).
+
+** TODO symm and trmm for products with a structured matrix
+
+** TODO i?amax for norm_inf
+
+* API
+
+These items are also in the [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]] of the README.
+
+** TODO as_view()
+
+Add =as_view()=, similar to =as_generic_view()=.
+
+** TODO rebind() for views
+
+Views can be built empty: add a =rebind()= method to make them point
+to some data afterwards. Caveat: constness (a const view must not be
+rebound to non-const data, and conversely).
+
+** TODO Examples of generic views
+
+Add examples of =as_generic_view()=, which eases the interfacing with
+non generic code (functions compiled in a =.cpp= file...).
+
+* Notes
+
+- The table of contents of the README is maintained by hand: a new
+  heading needs an org-id and a line in the table.
+- The build without Blas is only checked by hand:
+  #+begin_src sh :eval never
+  meson setup build-noblas -Dblas=disabled
+  meson test -C build-noblas
+  #+end_src
+  There is no continuous integration that would run it.

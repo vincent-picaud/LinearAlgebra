@@ -25,5 +25,6 @@ LinearAlgebra_dep = declare_dependency(include_directories : inc,
 				       dependencies : [lapack_lib,blas_lib,])
 
 install_headers(LinearAlgebra_headers,
-		subdir : 'LinearAlgebra')
+		subdir : 'LinearAlgebra',
+		preserve_path : true)
 

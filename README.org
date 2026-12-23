@@ -324,6 +324,7 @@ build systems are kept in sync and build the same targets.
   :END:
 
 - a C++20 compiler (for instance GCC >= 10 or Clang >= 10),
+- with Meson: Meson >= 0.63,
 - optional: a CBLAS library (=cblas.h= + =libblas=, Debian package
   =libblas-dev=, or OpenBLAS...). Only the standard CBLAS interface is
   used,
@@ -349,6 +350,11 @@ is available; test them with =#if (HAS_BLAS)=, not =#ifdef=.
 meson setup build
 meson compile -C build
 meson test -C build
+#+end_src
+
+To install the headers and the library:
+#+begin_src sh :eval never
+meson install -C build
 #+end_src
 
 The options =blas= and =lapack= take the values =auto= (default: use

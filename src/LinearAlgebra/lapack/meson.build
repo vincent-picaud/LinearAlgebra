@@ -8,6 +8,7 @@ LinearAlgebra_headers += [
   'lapack/lapack.hpp',
   'lapack/lapack_enum.hpp',
   'lapack/subroutines.hpp',
+  'lapack/subroutines_dense.hpp',
   'lapack/to_lapack_uplo.hpp',
   'lapack/to_lapack_transpose.hpp',
   'lapack/is_lapack_supported_scalar.hpp',
@@ -85,7 +86,9 @@ endif
 
 configure_file(input : 'lapack_config.hpp.in',
                output : 'lapack_config.hpp',
-               configuration : lapack_config)
+               configuration : lapack_config,
+               install : true,
+               install_dir : get_option('includedir') / 'LinearAlgebra' / 'lapack')
 
 #Note : to include lapack_lib dependency do not forget to modify
 #

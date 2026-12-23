@@ -82,7 +82,9 @@ endif
 
 configure_file(input : 'blas_config.hpp.in',
                output : 'blas_config.hpp',
-               configuration : blas_config)
+               configuration : blas_config,
+               install : true,
+               install_dir : get_option('includedir') / 'LinearAlgebra' / 'blas')
 
 
 # TODO/NOTE: for the moment, I directly use blas_lib:

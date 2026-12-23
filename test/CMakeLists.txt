@@ -99,7 +99,8 @@ la_add_tests(expr
   v_eq_a_inv_Mv_generic
   M_eq_aMM_bM_generic
   tiny_matrix_products
-  blas_products)
+  blas_products
+  perf_warning)
 
 la_add_tests(metaexpr
   metaexpr_crtp

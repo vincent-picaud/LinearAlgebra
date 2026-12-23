@@ -168,6 +168,15 @@ For instance, =v = 2 * conjugate(M) * w= uses the generic
 implementation, as the standard CBLAS has no =conjugate= operation;
 so does =v = 2 * M * w= with =int= elements.
 
+Some uses of the generic implementation are less obvious. Compile with
+=-DLINEARALGEBRA_WARN_FALLBACK= to be warned on =std::cerr= (once per
+call site and combination of types) when:
+- =syrk= or =herk= is not used because =M1= and =M2= are different
+  objects,
+- =herk= is not used because =alpha= or =beta= has a complex type,
+  with a zero imaginary part,
+- =axpy= is not used because the destination overlaps an operand.
+
 * Pros and cons
   :PROPERTIES:
   :ID:       a1b270bd-7360-4a9e-8fde-2c7c809138c4

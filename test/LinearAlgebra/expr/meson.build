@@ -33,6 +33,7 @@ test_array = [
   'M_eq_aMM_bM_generic',
   'tiny_matrix_products',
   'blas_products',
+  'perf_warning',
 ]
 
 foreach test : test_array

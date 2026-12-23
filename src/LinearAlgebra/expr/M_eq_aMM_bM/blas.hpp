@@ -9,6 +9,7 @@
 
 #include "LinearAlgebra/blas/subroutines_dense.hpp"
 #include "LinearAlgebra/utils/always.hpp"
+#include "LinearAlgebra/utils/perf_warning.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
 
@@ -54,6 +55,8 @@ namespace LinearAlgebra
   {
     if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
     {
+      LINEARALGEBRA_PERF_WARNING("syrk not used, M1 and M2 are different objects");
+
       assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
              matrix0.impl(),
              _plus_,
@@ -122,6 +125,8 @@ namespace LinearAlgebra
   {
     if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
     {
+      LINEARALGEBRA_PERF_WARNING("syrk not used, M1 and M2 are different objects");
+
       assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
              matrix0.impl(),
              _plus_,
@@ -210,6 +215,20 @@ namespace LinearAlgebra
   //
   namespace Detail
   {
+    // true for a scalar without imaginary part, false for an unknown
+    // scalar type
+    template <typename T>
+    bool
+    has_real_value(const T& x)
+    {
+      if constexpr (std::is_arithmetic_v<T>)
+        return true;
+      else if constexpr (requires { x.imag(); })
+        return x.imag() == 0;
+      else
+        return false;
+    }
+
     // op(S) = S
     template <typename S_IMPL, Matrix_Unary_Op_Enum OP>
     concept Op_Keeps_Matrix =
@@ -315,8 +334,8 @@ namespace LinearAlgebra
   // - $M_0, M_3$ : dense hermitian matrices
   // - $\alpha, \beta$ : real *type* scalars (herk has no complex ones)
   //
-  // M1 and M2 must be the same object A: the Generic implementation
-  // is used otherwise.
+  // M1 and M2 must be the same object A. The Generic implementation is
+  // used otherwise, and for complex type scalars.
   //
   template <typename ALPHA_IMPL,
             typename BETA_IMPL,
@@ -339,40 +358,54 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
     requires(
-        std::is_arithmetic_v<Element_Type_t<ALPHA_IMPL>> and
-        std::is_arithmetic_v<Element_Type_t<BETA_IMPL>> and
         Is_Hermitian_Matrix_v<MATRIX3_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
         requires { assign(matrix0, matrix3); } and
-        requires { Blas::herk(CblasNoTrans, alpha.value(), matrix1, beta.value(), matrix0); })
+        requires { Blas::herk(CblasNoTrans, 1, matrix1, 1, matrix0); })
   {
-    if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
+    constexpr bool real_types = std::is_arithmetic_v<Element_Type_t<ALPHA_IMPL>> and
+                                std::is_arithmetic_v<Element_Type_t<BETA_IMPL>>;
+    const bool same_A = same_mathematical_object_p(matrix1.impl(), matrix2.impl());
+
+    if constexpr (real_types)
     {
-      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
-             matrix0.impl(),
-             _plus_,
-             _product_,
-             _product_,
-             alpha.impl(),
-             op1,
-             matrix1.impl(),
-             op2,
-             matrix2.impl(),
-             _product_,
-             beta.impl(),
-             matrix3.impl());
-      return;
+      if (same_A)
+      {
+        if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+        {
+          assign(matrix0, matrix3);
+        }
+
+        assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()));
+
+        Blas::herk(CblasNoTrans, alpha.value(), matrix1, beta.value(), matrix0);
+
+        DEBUG_SET_SELECTED(selected);
+        return;
+      }
     }
 
-    if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+    if (Detail::has_real_value(alpha.value()) and Detail::has_real_value(beta.value()))
     {
-      assign(matrix0, matrix3);
+      if (not same_A)
+        LINEARALGEBRA_PERF_WARNING("herk not used, M1 and M2 are different objects");
+      else
+        LINEARALGEBRA_PERF_WARNING(
+            "herk not used, alpha or beta has a complex type: use real type scalars");
     }
 
-    assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()));
-
-    Blas::herk(CblasNoTrans, alpha.value(), matrix1, beta.value(), matrix0);
-
-    DEBUG_SET_SELECTED(selected);
+    assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+           matrix0.impl(),
+           _plus_,
+           _product_,
+           _product_,
+           alpha.impl(),
+           op1,
+           matrix1.impl(),
+           op2,
+           matrix2.impl(),
+           _product_,
+           beta.impl(),
+           matrix3.impl());
   }
 
   template <typename ALPHA_IMPL,
@@ -396,40 +429,54 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
     requires(
-        std::is_arithmetic_v<Element_Type_t<ALPHA_IMPL>> and
-        std::is_arithmetic_v<Element_Type_t<BETA_IMPL>> and
         Is_Hermitian_Matrix_v<MATRIX3_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
         requires { assign(matrix0, matrix3); } and
-        requires { Blas::herk(CblasConjTrans, alpha.value(), matrix1, beta.value(), matrix0); })
+        requires { Blas::herk(CblasConjTrans, 1, matrix1, 1, matrix0); })
   {
-    if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
+    constexpr bool real_types = std::is_arithmetic_v<Element_Type_t<ALPHA_IMPL>> and
+                                std::is_arithmetic_v<Element_Type_t<BETA_IMPL>>;
+    const bool same_A = same_mathematical_object_p(matrix1.impl(), matrix2.impl());
+
+    if constexpr (real_types)
     {
-      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
-             matrix0.impl(),
-             _plus_,
-             _product_,
-             _product_,
-             alpha.impl(),
-             op1,
-             matrix1.impl(),
-             op2,
-             matrix2.impl(),
-             _product_,
-             beta.impl(),
-             matrix3.impl());
-      return;
+      if (same_A)
+      {
+        if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+        {
+          assign(matrix0, matrix3);
+        }
+
+        assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()));
+
+        Blas::herk(CblasConjTrans, alpha.value(), matrix1, beta.value(), matrix0);
+
+        DEBUG_SET_SELECTED(selected);
+        return;
+      }
     }
 
-    if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+    if (Detail::has_real_value(alpha.value()) and Detail::has_real_value(beta.value()))
     {
-      assign(matrix0, matrix3);
+      if (not same_A)
+        LINEARALGEBRA_PERF_WARNING("herk not used, M1 and M2 are different objects");
+      else
+        LINEARALGEBRA_PERF_WARNING(
+            "herk not used, alpha or beta has a complex type: use real type scalars");
     }
 
-    assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()));
-
-    Blas::herk(CblasConjTrans, alpha.value(), matrix1, beta.value(), matrix0);
-
-    DEBUG_SET_SELECTED(selected);
+    assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+           matrix0.impl(),
+           _plus_,
+           _product_,
+           _product_,
+           alpha.impl(),
+           op1,
+           matrix1.impl(),
+           op2,
+           matrix2.impl(),
+           _product_,
+           beta.impl(),
+           matrix3.impl());
   }
 
 }  // namespace LinearAlgebra

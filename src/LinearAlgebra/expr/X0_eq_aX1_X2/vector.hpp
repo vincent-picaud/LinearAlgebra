@@ -7,6 +7,7 @@
 #include "LinearAlgebra/expr/expr.hpp"
 #include "LinearAlgebra/utils/always.hpp"
 #include "LinearAlgebra/utils/has_static_dimension.hpp"
+#include "LinearAlgebra/utils/perf_warning.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 #include "LinearAlgebra/dense/memory_chunk_aliasing_p.hpp"
 
@@ -65,6 +66,9 @@ namespace LinearAlgebra
         not(v0_is_v1 or are_not_aliased_p(v0.impl(), v1.impl())) or
         not(v0_is_v2 or are_not_aliased_p(v0.impl(), v2.impl())))
     {
+      LINEARALGEBRA_PERF_WARNING(
+          "axpy not used, the destination overlaps an operand (or is both of them)");
+
       assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
              v0.impl(),
              _plus_,

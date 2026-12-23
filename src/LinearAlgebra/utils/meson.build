@@ -9,6 +9,7 @@ LinearAlgebra_headers += [
   'utils/all_same_type.hpp',
   'utils/type.hpp',
   'utils/has_static_dimension.hpp',
+  'utils/perf_warning.hpp',
   'utils/type_identity.hpp',
   'utils/complex.hpp',
   'utils/same_mathematical_object_p.hpp',

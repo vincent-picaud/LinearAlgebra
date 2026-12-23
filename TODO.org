@@ -2,42 +2,21 @@
 
 * Extend the generic implementations
 
-** TODO M0 = alpha op1(M1) op2(M2) + beta M3: hermitian M0
-
-=M0= and =M3= must be full or symmetric. Accept hermitian matrices,
-for instance =H = A * transConj(A) + H=: compute the stored triangle
-only, with a real diagonal.
-
 ** TODO v0 = alpha op(M1)^-1 v1: rectangular M1
 
 =M1= must be square (an assertion checks it, as in the Blas
 implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][expr/v_eq_a_inv_Mv/generic.hpp]]).
 
-* Blas subroutines not used yet
-
-The generic implementations already cover these cases: Blas would
-only make them faster.
-
-** TODO axpy for X0 = alpha X1 + X2
-
-** TODO hemv and herk for hermitian matrices
-
-=hemv= for =v = alpha op(H) v (+ beta v)=, =herk= for a hermitian
-=M0= (see above).
-
-** TODO symm and trmm for products with a structured matrix
-
-** TODO hemm for products with a hermitian matrix
-
-=M0 = alpha op1(M1) op2(M2) + beta M3= with a hermitian =M1= or =M2=
-and a full =M0=.
-
-** TODO i?amax for norm_inf
-
 * New expressions
 
 Blas subroutines that need a new expression: it has to be added with
 its generic implementation first.
+
+** TODO trmm: M0 = alpha op(M1) M2
+
+Product with a triangular =M1=. =trmm= has no =beta M3= term, hence it
+cannot implement =M0 = alpha op(M1) op(M2) + beta M3=, the only matrix
+product of the library (=M0 = M1 * M2= does not compile).
 
 ** TODO trsm: M0 = alpha op(M1)^-1 M2
 

@@ -299,7 +299,7 @@ TEST(Expression_Forms, v_eq_a_inv_Mv)
 //
 TEST(Expression_Forms, X0_eq_aX1_X2)
 {
-  [[maybe_unused]] const auto selected = Expr_Selector_Enum::Generic;
+  [[maybe_unused]] const auto selected = blas_or_generic;
 
   const auto v1 = make_vector(1, 2, 3);
   const auto v2 = make_vector(-1, 4, 2);
@@ -400,7 +400,7 @@ TEST(Expression_Forms, canonical_form_only)
     return r;
   };
   {
-    [[maybe_unused]] const auto selected = Expr_Selector_Enum::Generic;
+    [[maybe_unused]] const auto selected = blas_or_generic;
 
     EXPECT_FORM(v1 - v2, ref_X0(1, -1));
     EXPECT_FORM(v2 - v1, ref_X0(-1, 1));

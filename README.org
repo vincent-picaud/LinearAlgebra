@@ -229,11 +229,11 @@ structure and every =op=.
 | =X0 = X1=                            | ✓                 | =copy= (vectors)                                                                        | ✓       |
 | =X0 = alpha X1=                      | ✓                 | =scal= (vectors)                                                                        | ✓       |
 | =X0 = -X1=                           | ✓                 |                                                                                         | ✓       |
-| =X0 = alpha X1 + X2=                 | ✓                 |                                                                                         | ✓       |
-| =v0 = alpha op(M) v1=                | ✓                 | =gemv= (full), =symv= (symmetric), =trmv= (triangular, unit triangular)                 | ✓       |
-| =v0 = alpha op(M) v1 + beta v2=      | ✓                 | =gemv= (full), =symv= (symmetric)                                                       | ✓       |
+| =X0 = alpha X1 + X2=                 | ✓                 | =axpy= (vectors)                                                                        | ✓       |
+| =v0 = alpha op(M) v1=                | ✓                 | =gemv= (full), =symv= (symmetric), =hemv= (hermitian), =trmv= (triangular, unit triangular) | ✓       |
+| =v0 = alpha op(M) v1 + beta v2=      | ✓                 | =gemv= (full), =symv= (symmetric), =hemv= (hermitian)                                   | ✓       |
 | =v0 = alpha op(M)^-1 v1=             | as Generic        | =trsv= (triangular, unit triangular)                                                    | ✓ (triangular, unit triangular) |
-| =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full, =op= without =conjugate=), =syrk= (=M0= symmetric, =M2= = =M1=, one =op= is =transpose=) | ✓ (=M0=, =M3= full or symmetric)          |
+| =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full), =symm=, =hemm= (one symmetric or hermitian factor), =syrk=, =herk= (see below)          | ✓ (=M0=, =M3= full, symmetric or hermitian) |
 
 Notes:
 - the Blas column only applies to =float=, =double=,
@@ -242,8 +242,22 @@ Notes:
 - the Static implementation calls the Generic one (plain loops that
   the compiler can unroll): it is chosen, rather than Blas, as soon
   as one operand has a static size,
-- for a symmetric =M0=, the generic matrix product only computes the
-  stored triangle: =op(M1) op(M2)= must be symmetric,
+- for a symmetric (hermitian) =M0=, only the stored triangle is
+  computed: =op(M1) op(M2)= must be symmetric (hermitian). The
+  diagonal of a hermitian =M0= is real,
+- the Blas matrix products apply when:
+  - =gemm=: all matrices are full, no =op= is =conjugate=,
+  - =symm=, =hemm=: =M0=, =M3= and one factor are full, this factor
+    without =op=. The =op= of the symmetric (hermitian) factor must
+    leave it unchanged: =identity= or =transpose= (=transConj=),
+  - =syrk=: =M0= symmetric, =M2= = =M1=, one =op= is =transpose=
+    (=M2= another object: generic implementation),
+  - =herk=: =M0= hermitian, =M2= = =M1=, one =op= is =transConj=, and
+    =alpha=, =beta= have a real /type/ (a complex =alpha= with a zero
+    imaginary part uses the generic implementation),
+- =hemv= applies to =identity= and =transConj=: the CBLAS has no
+  operation for the =transpose= of a hermitian matrix,
+- =axpy= is not used when =X0= only partially overlaps =X1= or =X2=,
 - for a hermitian =M=, the imaginary part of the stored diagonal is
   ignored (taken as 0), as in Blas (=hemv=, =hemm=) and Lapack,
 - the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
@@ -275,7 +289,7 @@ then Generic):
 | =squared_norm_2(v)=      | ✓                 | =nrm2=, then squared                | ✓       |
 | =dist_2(v0, v1)=         | ✓                 |                                     | ✓       |
 | =squared_dist_2(v0, v1)= | ✓                 |                                     | ✓       |
-| =norm_inf(X)=            |                   |                                     | ✓       |
+| =norm_inf(X)=            | ✓ (vectors)       | =i?amax= (vectors)                  | ✓       |
 | =min(X)=, =max(X)=       |                   |                                     | ✓       |
 
 Notes:

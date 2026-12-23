@@ -70,6 +70,12 @@ namespace LinearAlgebra
           return T(0);
       }
     }
+    // The structures of the destination M0 = ... + beta M3
+    template <typename M0_IMPL, typename M3_IMPL>
+    concept Matrix_Product_Destination =
+        (Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
+        (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>) or
+        (Is_Hermitian_Matrix_v<M0_IMPL> and Is_Hermitian_Matrix_v<M3_IMPL>);
   }  // namespace Detail
 
   //================================================================
@@ -80,9 +86,10 @@ namespace LinearAlgebra
   //
   // where:
   // - M1, M2: matrices of any structure
-  // - M0, M3: full matrices, or symmetric matrices with the same
-  //   storage. For a symmetric M0, only its stored triangle is
-  //   computed: op1(M1) op2(M2) must be symmetric.
+  // - M0, M3: full matrices, or symmetric (hermitian) matrices with
+  //   the same storage. For such an M0, only its stored triangle is
+  //   computed: op1(M1) op2(M2) must be symmetric (hermitian). The
+  //   diagonal of a hermitian M0 is real.
   //
   // Each stored element of M0 is computed from the same element of
   // M3: M0 can be M3.
@@ -109,8 +116,7 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<M3_IMPL>& M3)
-    requires(((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
-              (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>)) and
+    requires(Detail::Matrix_Product_Destination<M0_IMPL, M3_IMPL> and
              requires { assign(M0.impl(), M3.impl()); })
   {
     if (not same_mathematical_object_p(M0.impl(), M3.impl()))
@@ -151,6 +157,16 @@ namespace LinearAlgebra
         {
           T sum = 0;
           for (std::size_t k = 0; k < K; ++k) sum += op1_M1(i, k) * op2_M2(k, j);
+
+          if constexpr (Is_Hermitian_Matrix_v<M0_IMPL>)
+          {
+            using std::real;
+            if (i == j)
+            {
+              M0_rw(i, i) = T(real(b * T(real(m0)) + a * sum));
+              return;
+            }
+          }
 
           M0_rw(i, j) = b * T(m0) + a * sum;
         },
@@ -194,8 +210,7 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<M3_IMPL>& M3)
     requires(Any_Has_Static_Dimension_v<M0_IMPL, M1_IMPL, M2_IMPL, M3_IMPL> and
-             ((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
-              (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>)) and
+             Detail::Matrix_Product_Destination<M0_IMPL, M3_IMPL> and
              requires { assign(M0.impl(), M3.impl()); })
   {
     assign(Expr_Selector<Expr_Selector_Enum::Generic>{},

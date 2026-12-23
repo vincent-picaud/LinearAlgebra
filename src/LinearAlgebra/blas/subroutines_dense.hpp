@@ -59,6 +59,10 @@ namespace LinearAlgebra::Blas
   template <typename IMPL>
   concept Blas_Real_Scalar = Is_CBlas_Supported_Real_Scalar_v<Element_Type_t<IMPL>>;
 
+  // Blas subroutines with C, Z prefixes only
+  template <typename IMPL>
+  concept Blas_Complex_Scalar = Is_CBlas_Supported_Complex_Scalar_v<Element_Type_t<IMPL>>;
+
   template <typename IMPL>
   concept Blas_Writable = requires(IMPL& x) {
     { x.data() } -> std::same_as<Element_Type_t<IMPL>*>;
@@ -74,14 +78,14 @@ namespace LinearAlgebra::Blas
   // - [ ] : SUBROUTINE _SWAP ( N,         X, INCX, Y, INCY )                              S, D, C, Z
   // - [X] : SUBROUTINE _SCAL ( N,  ALPHA, X, INCX )                                       S, D, C, Z, CS, ZD
   // - [X] : SUBROUTINE _COPY ( N,         X, INCX, Y, INCY )                              S, D, C, Z
-  // - [ ] : SUBROUTINE _AXPY ( N,  ALPHA, X, INCX, Y, INCY )                              S, D, C, Z
+  // - [X] : SUBROUTINE _AXPY ( N,  ALPHA, X, INCX, Y, INCY )                              S, D, C, Z
   // - [ ] : FUNCTION   _DOT  ( N,         X, INCX, Y, INCY )                              S, D, DS
   // - [ ] : FUNCTION   _DOTU ( N,         X, INCX, Y, INCY )                              C, Z
   // - [ ] : FUNCTION   _DOTC ( N,         X, INCX, Y, INCY )                              C, Z
   // - [ ] : FUNCTION   __DOT ( N,  ALPHA, X, INCX, Y, INCY )                              SDS
   // - [ ] : FUNCTION   _NRM2 ( N,         X, INCX )                                       S, D, SC, DZ
   // - [ ] : FUNCTION   _ASUM ( N,         X, INCX )                                       S, D, SC, DZ
-  // - [ ] : FUNCTION   I_AMAX( N,         X, INCX )                                       S, D, C, Z
+  // - [X] : FUNCTION   I_AMAX( N,         X, INCX )                                       S, D, C, Z
   //
   // #+end_example
 
@@ -108,13 +112,28 @@ namespace LinearAlgebra::Blas
     Blas::scal(V.size(), alpha, V.data(), V.increment());
   }
 
+  //==== axpy ====
+  //
+  template <typename V0_IMPL, typename V1_IMPL>
+    requires Blas_Same_Element_Type<V0_IMPL, V1_IMPL> and Blas_Scalar<V0_IMPL> and
+             Blas_Writable<V0_IMPL>
+  void
+  axpy(const Element_Type_t<V0_IMPL>& alpha,
+       const Dense_Vector_Crtp<V1_IMPL>& V1,
+       Dense_Vector_Crtp<V0_IMPL>& V0)
+  {
+    assert(V0.size() == V1.size());
+
+    Blas::axpy(V0.size(), alpha, V1.data(), V1.increment(), V0.data(), V0.increment());
+  }
+
   // #+begin_example
   //
   //                 options            dim   b-width scalar matrix  vector   scalar vector   prefixes
   //
   // - [ ] : _GEMV (        TRANS,      M, N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) S, D, C, Z
   // - [ ] : _GBMV (        TRANS,      M, N, KL, KU, ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) S, D, C, Z
-  // - [ ] : _HEMV ( UPLO,                 N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) C, Z
+  // - [X] : _HEMV ( UPLO,                 N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) C, Z
   // - [ ] : _HBMV ( UPLO,                 N, K,      ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) C, Z
   // - [ ] : _HPMV ( UPLO,                 N,         ALPHA, AP,     X, INCX, BETA,  Y, INCY ) C, Z
   // - [X] : _SYMV ( UPLO,                 N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) S, D
@@ -222,6 +241,36 @@ namespace LinearAlgebra::Blas
          Y.increment());
   }
 
+  //==== hemv ====
+  //
+  template <Matrix_Unary_Op_Enum OP, typename M_IMPL, typename X_IMPL, typename Y_IMPL>
+    requires Is_Hermitian_Matrix_v<M_IMPL> and
+             ((OP == Matrix_Unary_Op_Enum::Identity) or (OP == Matrix_Unary_Op_Enum::TransConj)) and
+             Support_CBlas_UpLo_v<M_IMPL> and Blas_Same_Element_Type<M_IMPL, X_IMPL, Y_IMPL> and
+             Blas_Complex_Scalar<Y_IMPL> and Blas_Writable<Y_IMPL>
+  void
+  hemv(const Element_Type_t<Y_IMPL>& alpha,
+       const _matrix_unary_op_t_<OP>,
+       const Dense_Matrix_Crtp<M_IMPL>& M,
+       const Dense_Vector_Crtp<X_IMPL>& X,
+       const Element_Type_t<Y_IMPL>& beta,
+       Dense_Vector_Crtp<Y_IMPL>& Y)
+  {
+    assert(are_not_aliased_p(M, Y) and are_not_aliased_p(X, Y));
+
+    hemv(CblasColMajor,
+         To_CBlas_UpLo_v<M_IMPL>,
+         M.I_size(),
+         alpha,
+         M.data(),
+         M.leading_dimension(),
+         X.data(),
+         X.increment(),
+         beta,
+         Y.data(),
+         Y.increment());
+  }
+
   //==== gemv ====
   //
   template <Matrix_Unary_Op_Enum OP, typename M_IMPL, typename X_IMPL, typename Y_IMPL>
@@ -255,10 +304,10 @@ namespace LinearAlgebra::Blas
   //                 options                          dim      scalar matrix  matrix  scalar matrix  prefixes
   //
   // - [X] : _GEMM (             TRANSA, TRANSB,      M, N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
-  // - [ ] : _SYMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
-  // - [ ] : _HEMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
+  // - [X] : _SYMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
+  // - [X] : _HEMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
   // - [X] : _SYRK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) S, D, C, Z
-  // - [ ] : _HERK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) C, Z
+  // - [X] : _HERK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) C, Z
   // - [ ] : _SYR2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
   // - [ ] : _HER2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
   // - [ ] : _TRMM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
@@ -349,6 +398,82 @@ namespace LinearAlgebra::Blas
          A.leading_dimension(),
          B.data(),
          B.leading_dimension(),
+         beta,
+         C.data(),
+         C.leading_dimension());
+  }
+
+  //==== symm, hemm ====
+  //
+  // C = alpha A B + beta C (side = CblasLeft) or
+  // C = alpha B A + beta C (side = CblasRight)
+  //
+  // A: symmetric (symm) or hermitian (hemm), B and C: full
+  //
+  template <typename A_IMPL, typename B_IMPL, typename C_IMPL>
+    requires(Is_Symmetric_Matrix_v<A_IMPL> or
+             (Is_Hermitian_Matrix_v<A_IMPL> and Blas_Complex_Scalar<A_IMPL>)) and
+            Support_CBlas_UpLo_v<A_IMPL> and Is_Full_Matrix_v<B_IMPL> and
+            Is_Full_Matrix_v<C_IMPL> and Blas_Same_Element_Type<A_IMPL, B_IMPL, C_IMPL> and
+            Blas_Scalar<C_IMPL> and Blas_Writable<C_IMPL>
+  void
+  symm_hemm(const CBLAS_SIDE side,
+            const Element_Type_t<C_IMPL>& alpha,
+            const Dense_Matrix_Crtp<A_IMPL>& A,
+            const Dense_Matrix_Crtp<B_IMPL>& B,
+            const Element_Type_t<C_IMPL>& beta,
+            Dense_Matrix_Crtp<C_IMPL>& C)
+  {
+    const auto call = [&](const auto subroutine)
+    {
+      subroutine(CblasColMajor,
+                 side,
+                 To_CBlas_UpLo_v<A_IMPL>,
+                 C.I_size(),
+                 C.J_size(),
+                 alpha,
+                 A.data(),
+                 A.leading_dimension(),
+                 B.data(),
+                 B.leading_dimension(),
+                 beta,
+                 C.data(),
+                 C.leading_dimension());
+    };
+
+    if constexpr (Is_Symmetric_Matrix_v<A_IMPL>)
+      call([](const auto&... args) { symm(args...); });
+    else
+      call([](const auto&... args) { hemm(args...); });
+  }
+
+  //==== herk ====
+  //
+  template <typename C_IMPL, typename A_IMPL>
+  concept Blas_Herk_Arguments = Is_Full_Matrix_v<A_IMPL> and Is_Hermitian_Matrix_v<C_IMPL> and
+                                Support_CBlas_UpLo_v<C_IMPL> and
+                                Blas_Same_Element_Type<A_IMPL, C_IMPL> and
+                                Blas_Complex_Scalar<C_IMPL> and Blas_Writable<C_IMPL>;
+
+  // C = alpha A A^h + beta C (trans = CblasNoTrans) or
+  // C = alpha A^h A + beta C (trans = CblasConjTrans)
+  template <typename C_IMPL, typename A_IMPL>
+    requires Blas_Herk_Arguments<C_IMPL, A_IMPL>
+  void
+  herk(const CBLAS_TRANSPOSE trans,
+       const typename Element_Type_t<C_IMPL>::value_type alpha,
+       const Dense_Matrix_Crtp<A_IMPL>& A,
+       const typename Element_Type_t<C_IMPL>::value_type beta,
+       Dense_Matrix_Crtp<C_IMPL>& C)
+  {
+    herk(CblasColMajor,
+         To_CBlas_UpLo_v<C_IMPL>,
+         trans,
+         C.I_size(),
+         (trans == CblasNoTrans ? A.J_size() : A.I_size()),
+         alpha,
+         A.data(),
+         A.leading_dimension(),
          beta,
          C.data(),
          C.leading_dimension());

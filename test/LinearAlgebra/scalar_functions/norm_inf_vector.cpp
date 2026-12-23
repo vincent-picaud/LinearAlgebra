@@ -13,10 +13,8 @@ TEST(norm_inf, vector_blas)
   DEBUG_RESET_SELECTED();
   ASSERT_DOUBLE_EQ(norm_inf(V), 2);
 
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
-
-  // DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
-  //                 (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 }
 
 TEST(norm_inf, vector_blas_complex)
@@ -28,10 +26,8 @@ TEST(norm_inf, vector_blas_complex)
 
   ASSERT_FLOAT_EQ(norm_inf(V), 2);
 
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
-
-  // DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
-  //                (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
+  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(),
+                  (HAS_BLAS ? Expr_Selector_Enum::Blas : Expr_Selector_Enum::Generic));
 }
 
 TEST(norm_inf, scalar)
@@ -55,4 +51,27 @@ TEST(norm_inf, vector_mixed_signs)
 
   EXPECT_TRUE((std::is_same_v<int, decltype(norm_inf(V))>));
   EXPECT_EQ(norm_inf(V), 5);
+}
+
+// The largest element is not the first one, negative, on a vector
+// with an increment, and every Blas element type
+template <typename T>
+void
+check_norm_inf_increment()
+{
+  T data[9];
+  for (int i = 0; i < 9; ++i) data[i] = T(i % 3);
+  data[4] = T(-7);
+  data[1] = T(100);  // skipped by the increment
+
+  auto V = create_vector_view(data, 5, 2);  // data[0], data[2], ... data[8]
+  EXPECT_EQ(norm_inf(V), 7);
+}
+
+TEST(norm_inf, vector_increment)
+{
+  check_norm_inf_increment<float>();
+  check_norm_inf_increment<double>();
+  check_norm_inf_increment<std::complex<float>>();
+  check_norm_inf_increment<std::complex<double>>();
 }

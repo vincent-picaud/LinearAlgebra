@@ -67,6 +67,34 @@ namespace LinearAlgebra
   }
 
   // ////////////////////////////////////////////////////////////////
+  //  hemv
+  // ////////////////////////////////////////////////////////////////
+  //
+  template <typename ALPHA_IMPL,
+            Matrix_Unary_Op_Enum OP1_ENUM,
+            typename VECTOR0_IMPL,
+            typename VECTOR1_IMPL,
+            typename MATRIX1_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Blas> selected,
+         Dense_Vector_Crtp<VECTOR0_IMPL>& vector0,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _matrix_unary_op_t_<OP1_ENUM> op1,
+         const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
+         const Dense_Vector_Crtp<VECTOR1_IMPL>& vector1)
+    requires(requires { Blas::hemv(alpha.value(), op1, matrix1, vector1, 0, vector0); })
+  {
+    assert(are_not_aliased_p(vector0, matrix1));
+    assert(are_not_aliased_p(vector0, vector1));
+
+    Blas::hemv(alpha.value(), op1, matrix1, vector1, 0, vector0);
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  // ////////////////////////////////////////////////////////////////
   //  trmv
   // ////////////////////////////////////////////////////////////////
   //

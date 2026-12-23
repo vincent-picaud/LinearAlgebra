@@ -39,14 +39,14 @@ namespace LinearAlgebra::Blas
   // - [ ] : SUBROUTINE _SWAP ( N,         X, INCX, Y, INCY )                              S, D, C, Z
   // - [X] : SUBROUTINE _SCAL ( N,  ALPHA, X, INCX )                                       S, D, C, Z, CS, ZD
   // - [X] : SUBROUTINE _COPY ( N,         X, INCX, Y, INCY )                              S, D, C, Z
-  // - [ ] : SUBROUTINE _AXPY ( N,  ALPHA, X, INCX, Y, INCY )                              S, D, C, Z
+  // - [X] : SUBROUTINE _AXPY ( N,  ALPHA, X, INCX, Y, INCY )                              S, D, C, Z
   // - [X] : FUNCTION   _DOT  ( N,         X, INCX, Y, INCY )                              S, D, DS
   // - [ ] : FUNCTION   _DOTU ( N,         X, INCX, Y, INCY )                              C, Z
   // - [X] : FUNCTION   _DOTC ( N,         X, INCX, Y, INCY )                              C, Z
   // - [ ] : FUNCTION   __DOT ( N,  ALPHA, X, INCX, Y, INCY )                              SDS
   // - [ ] : FUNCTION   _NRM2 ( N,         X, INCX )                                       S, D, SC, DZ
   // - [ ] : FUNCTION   _ASUM ( N,         X, INCX )                                       S, D, SC, DZ
-  // - [ ] : FUNCTION   I_AMAX( N,         X, INCX )                                       S, D, C, Z
+  // - [X] : FUNCTION   I_AMAX( N,         X, INCX )                                       S, D, C, Z
 
   // Xscal
   //================
@@ -212,7 +212,7 @@ namespace LinearAlgebra::Blas
   //
   // - [X] : _GEMV (        TRANS,      M, N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) S, D, C, Z
   // - [ ] : _GBMV (        TRANS,      M, N, KL, KU, ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) S, D, C, Z
-  // - [ ] : _HEMV ( UPLO,                 N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) C, Z
+  // - [X] : _HEMV ( UPLO,                 N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) C, Z
   // - [ ] : _HBMV ( UPLO,                 N, K,      ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) C, Z
   // - [ ] : _HPMV ( UPLO,                 N,         ALPHA, AP,     X, INCX, BETA,  Y, INCY ) C, Z
   // - [X] : _SYMV ( UPLO,                 N,         ALPHA, A, LDA, X, INCX, BETA,  Y, INCY ) S, D
@@ -490,10 +490,10 @@ namespace LinearAlgebra::Blas
   //                 options                          dim      scalar matrix  matrix  scalar matrix  prefixes
   //
   // - [ ] : _GEMM (             TRANSA, TRANSB,      M, N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
-  // - [ ] : _SYMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
-  // - [ ] : _HEMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
+  // - [X] : _SYMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
+  // - [X] : _HEMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
   // - [X] : _SYRK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) S, D, C, Z
-  // - [ ] : _HERK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) C, Z
+  // - [X] : _HERK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) C, Z
   // - [ ] : _SYR2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
   // - [ ] : _HER2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
   // - [ ] : _TRMM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
@@ -659,5 +659,289 @@ namespace LinearAlgebra::Blas
     BLAS_DEBUG_LOG;
 
     cblas_zsyrk(Order, Uplo, Trans, N, K, &alpha, A, lda, &beta, C, ldc);
+  }
+
+  // Xaxpy: y=α.x+y
+  //================
+  //
+  inline void
+  axpy(const std::size_t n,
+       const float alpha,
+       const float *x,
+       const std::size_t incx,
+       float *y,
+       const std::size_t incy)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_saxpy(n, alpha, x, incx, y, incy);
+  }
+  inline void
+  axpy(const std::size_t n,
+       const double alpha,
+       const double *x,
+       const std::size_t incx,
+       double *y,
+       const std::size_t incy)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_daxpy(n, alpha, x, incx, y, incy);
+  }
+  inline void
+  axpy(const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *x,
+       const std::size_t incx,
+       std::complex<float> *y,
+       const std::size_t incy)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_caxpy(n, &alpha, x, incx, y, incy);
+  }
+  inline void
+  axpy(const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *x,
+       const std::size_t incx,
+       std::complex<double> *y,
+       const std::size_t incy)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zaxpy(n, &alpha, x, incx, y, incy);
+  }
+
+  // I_amax: index of the largest |re|+|im|
+  //================
+  //
+  inline std::size_t
+  iamax(const std::size_t n, const float *x, const std::size_t incx)
+  {
+    BLAS_DEBUG_LOG;
+
+    return cblas_isamax(n, x, incx);
+  }
+  inline std::size_t
+  iamax(const std::size_t n, const double *x, const std::size_t incx)
+  {
+    BLAS_DEBUG_LOG;
+
+    return cblas_idamax(n, x, incx);
+  }
+  inline std::size_t
+  iamax(const std::size_t n, const std::complex<float> *x, const std::size_t incx)
+  {
+    BLAS_DEBUG_LOG;
+
+    return cblas_icamax(n, x, incx);
+  }
+  inline std::size_t
+  iamax(const std::size_t n, const std::complex<double> *x, const std::size_t incx)
+  {
+    BLAS_DEBUG_LOG;
+
+    return cblas_izamax(n, x, incx);
+  }
+
+  // Xhemv: y=α.M.x+β.y, M hermitian
+  //================
+  //
+  inline void
+  hemv(const enum CBLAS_ORDER order,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *a,
+       const std::size_t lda,
+       const std::complex<float> *x,
+       const std::size_t incx,
+       const std::complex<float> &beta,
+       std::complex<float> *y,
+       const std::size_t incy)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_chemv(order, uplo, n, &alpha, a, lda, x, incx, &beta, y, incy);
+  }
+  inline void
+  hemv(const enum CBLAS_ORDER order,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *a,
+       const std::size_t lda,
+       const std::complex<double> *x,
+       const std::size_t incx,
+       const std::complex<double> &beta,
+       std::complex<double> *y,
+       const std::size_t incy)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zhemv(order, uplo, n, &alpha, a, lda, x, incx, &beta, y, incy);
+  }
+
+  // Xsymm: C=α.A.B+β.C (side = left) or C=α.B.A+β.C (side = right),
+  // A symmetric
+  //================
+  //
+  inline void
+  symm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t m,
+       const std::size_t n,
+       const float alpha,
+       const float *a,
+       const std::size_t lda,
+       const float *b,
+       const std::size_t ldb,
+       const float beta,
+       float *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_ssymm(order, side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc);
+  }
+  inline void
+  symm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t m,
+       const std::size_t n,
+       const double alpha,
+       const double *a,
+       const std::size_t lda,
+       const double *b,
+       const std::size_t ldb,
+       const double beta,
+       double *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_dsymm(order, side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc);
+  }
+  inline void
+  symm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *a,
+       const std::size_t lda,
+       const std::complex<float> *b,
+       const std::size_t ldb,
+       const std::complex<float> &beta,
+       std::complex<float> *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_csymm(order, side, uplo, m, n, &alpha, a, lda, b, ldb, &beta, c, ldc);
+  }
+  inline void
+  symm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *a,
+       const std::size_t lda,
+       const std::complex<double> *b,
+       const std::size_t ldb,
+       const std::complex<double> &beta,
+       std::complex<double> *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zsymm(order, side, uplo, m, n, &alpha, a, lda, b, ldb, &beta, c, ldc);
+  }
+
+  // Xhemm: C=α.A.B+β.C (side = left) or C=α.B.A+β.C (side = right),
+  // A hermitian
+  //================
+  //
+  inline void
+  hemm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *a,
+       const std::size_t lda,
+       const std::complex<float> *b,
+       const std::size_t ldb,
+       const std::complex<float> &beta,
+       std::complex<float> *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_chemm(order, side, uplo, m, n, &alpha, a, lda, b, ldb, &beta, c, ldc);
+  }
+  inline void
+  hemm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *a,
+       const std::size_t lda,
+       const std::complex<double> *b,
+       const std::size_t ldb,
+       const std::complex<double> &beta,
+       std::complex<double> *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zhemm(order, side, uplo, m, n, &alpha, a, lda, b, ldb, &beta, c, ldc);
+  }
+
+  // Xherk: C=α.A.A^h+β.C or C=α.A^h.A+β.C, C hermitian, α and β real
+  //================
+  //
+  inline void
+  herk(const enum CBLAS_ORDER order,
+       const enum CBLAS_UPLO uplo,
+       const enum CBLAS_TRANSPOSE trans,
+       const std::size_t n,
+       const std::size_t k,
+       const float alpha,
+       const std::complex<float> *a,
+       const std::size_t lda,
+       const float beta,
+       std::complex<float> *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_cherk(order, uplo, trans, n, k, alpha, a, lda, beta, c, ldc);
+  }
+  inline void
+  herk(const enum CBLAS_ORDER order,
+       const enum CBLAS_UPLO uplo,
+       const enum CBLAS_TRANSPOSE trans,
+       const std::size_t n,
+       const std::size_t k,
+       const double alpha,
+       const std::complex<double> *a,
+       const std::size_t lda,
+       const double beta,
+       std::complex<double> *c,
+       const std::size_t ldc)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zherk(order, uplo, trans, n, k, alpha, a, lda, beta, c, ldc);
   }
 }  // namespace LinearAlgebra::Blas

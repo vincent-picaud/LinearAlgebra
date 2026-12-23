@@ -4,6 +4,7 @@
 
 #if (HAS_BLAS)
 
+#include "LinearAlgebra/expr/M_eq_aMM_bM/generic.hpp"
 #include "LinearAlgebra/expr/copy.hpp"
 
 #include "LinearAlgebra/blas/subroutines_dense.hpp"
@@ -21,6 +22,9 @@ namespace LinearAlgebra
   // - $M_1, M_2$ : dense matrices
   // - $M_0, M_3$ : dense symmetric matrices
   //
+  // M1 and M2 must be the same object: the Generic implementation is
+  // used otherwise.
+  //
   template <typename ALPHA_IMPL,
             typename BETA_IMPL,
             typename MATRIX0_IMPL,
@@ -34,9 +38,9 @@ namespace LinearAlgebra
          const _product_t_,
          const _product_t_,
          const Scalar_Crtp<ALPHA_IMPL>& alpha,
-         const _identity_t_,
+         const _identity_t_ op1,
          const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
-         const _transpose_t_,
+         const _transpose_t_ op2,
          const Dense_Matrix_Crtp<MATRIX2_IMPL>& matrix2,
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
@@ -48,7 +52,23 @@ namespace LinearAlgebra
         requires { Blas::syrk_AAt(alpha.value(), matrix1, beta.value(), matrix0); })
 
   {
-    assert(same_mathematical_object_p(matrix1.impl(), matrix2.impl()));
+    if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
+    {
+      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+             matrix0.impl(),
+             _plus_,
+             _product_,
+             _product_,
+             alpha.impl(),
+             op1,
+             matrix1.impl(),
+             op2,
+             matrix2.impl(),
+             _product_,
+             beta.impl(),
+             matrix3.impl());
+      return;
+    }
 
     if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
     {
@@ -70,6 +90,9 @@ namespace LinearAlgebra
   // - $M_1, M_2$ : dense matrices
   // - $M_0, M_3$ : dense symmetric matrices
   //
+  // M1 and M2 must be the same object: the Generic implementation is
+  // used otherwise.
+  //
   template <typename ALPHA_IMPL,
             typename BETA_IMPL,
             typename MATRIX0_IMPL,
@@ -83,9 +106,9 @@ namespace LinearAlgebra
          const _product_t_,
          const _product_t_,
          const Scalar_Crtp<ALPHA_IMPL>& alpha,
-         const _transpose_t_,
+         const _transpose_t_ op1,
          const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
-         const _identity_t_,
+         const _identity_t_ op2,
          const Dense_Matrix_Crtp<MATRIX2_IMPL>& matrix2,
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
@@ -97,7 +120,23 @@ namespace LinearAlgebra
         requires { Blas::syrk_AtA(alpha.value(), matrix1, beta.value(), matrix0); })
 
   {
-    assert(same_mathematical_object_p(matrix1.impl(), matrix2.impl()));
+    if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
+    {
+      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+             matrix0.impl(),
+             _plus_,
+             _product_,
+             _product_,
+             alpha.impl(),
+             op1,
+             matrix1.impl(),
+             op2,
+             matrix2.impl(),
+             _product_,
+             beta.impl(),
+             matrix3.impl());
+      return;
+    }
 
     if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
     {
@@ -156,6 +195,239 @@ namespace LinearAlgebra
            are_not_aliased_p(matrix0.impl(), matrix2.impl()));
 
     Blas::gemm(alpha.value(), op1, matrix1, op2, matrix2, beta.value(), matrix0);
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  // Compute:
+  // \begin{equation*}
+  //   M_0 = \alpha S M_2 + \beta M_3  \text{ (left), or }  M_0 = \alpha M_1 S + \beta M_3  \text{ (right)}
+  // \end{equation*}
+  // where:
+  // - $S$ : symmetric or hermitian matrix, with an op that does not
+  //   change it
+  // - $M_0, M_3$ and the other factor, without op: dense matrices
+  //
+  namespace Detail
+  {
+    // op(S) = S
+    template <typename S_IMPL, Matrix_Unary_Op_Enum OP>
+    concept Op_Keeps_Matrix =
+        OP == Matrix_Unary_Op_Enum::Identity or
+        (Is_Symmetric_Matrix_v<S_IMPL> and OP == Matrix_Unary_Op_Enum::Transpose) or
+        (Is_Hermitian_Matrix_v<S_IMPL> and OP == Matrix_Unary_Op_Enum::TransConj);
+  }  // namespace Detail
+
+  // S = M1
+  template <Matrix_Unary_Op_Enum OP1_ENUM,
+            Matrix_Unary_Op_Enum OP2_ENUM,
+            typename ALPHA_IMPL,
+            typename BETA_IMPL,
+            typename MATRIX0_IMPL,
+            typename MATRIX1_IMPL,
+            typename MATRIX2_IMPL,
+            typename MATRIX3_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
+         Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
+         const _plus_t_,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _matrix_unary_op_t_<OP1_ENUM>,
+         const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
+         const _matrix_unary_op_t_<OP2_ENUM>,
+         const Dense_Matrix_Crtp<MATRIX2_IMPL>& matrix2,
+         const _product_t_,
+         const Scalar_Crtp<BETA_IMPL>& beta,
+         const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
+    requires(
+        Detail::Op_Keeps_Matrix<MATRIX1_IMPL, OP1_ENUM> and
+        OP2_ENUM == Matrix_Unary_Op_Enum::Identity and Is_Full_Matrix_v<MATRIX0_IMPL> and
+        Is_Full_Matrix_v<MATRIX3_IMPL> and requires { assign(matrix0, matrix3); } and
+        requires {
+          Blas::symm_hemm(CblasLeft, alpha.value(), matrix1, matrix2, beta.value(), matrix0);
+        })
+  {
+    if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+    {
+      assign(matrix0, matrix3);
+    }
+
+    assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()) and
+           are_not_aliased_p(matrix0.impl(), matrix2.impl()));
+
+    Blas::symm_hemm(CblasLeft, alpha.value(), matrix1, matrix2, beta.value(), matrix0);
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  // S = M2
+  template <Matrix_Unary_Op_Enum OP1_ENUM,
+            Matrix_Unary_Op_Enum OP2_ENUM,
+            typename ALPHA_IMPL,
+            typename BETA_IMPL,
+            typename MATRIX0_IMPL,
+            typename MATRIX1_IMPL,
+            typename MATRIX2_IMPL,
+            typename MATRIX3_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
+         Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
+         const _plus_t_,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _matrix_unary_op_t_<OP1_ENUM>,
+         const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
+         const _matrix_unary_op_t_<OP2_ENUM>,
+         const Dense_Matrix_Crtp<MATRIX2_IMPL>& matrix2,
+         const _product_t_,
+         const Scalar_Crtp<BETA_IMPL>& beta,
+         const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
+    requires(
+        Detail::Op_Keeps_Matrix<MATRIX2_IMPL, OP2_ENUM> and
+        OP1_ENUM == Matrix_Unary_Op_Enum::Identity and Is_Full_Matrix_v<MATRIX0_IMPL> and
+        Is_Full_Matrix_v<MATRIX3_IMPL> and requires { assign(matrix0, matrix3); } and
+        requires {
+          Blas::symm_hemm(CblasRight, alpha.value(), matrix2, matrix1, beta.value(), matrix0);
+        })
+  {
+    if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+    {
+      assign(matrix0, matrix3);
+    }
+
+    assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()) and
+           are_not_aliased_p(matrix0.impl(), matrix2.impl()));
+
+    Blas::symm_hemm(CblasRight, alpha.value(), matrix2, matrix1, beta.value(), matrix0);
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  // Compute:
+  // \begin{equation*}
+  //   M_0 = \alpha A A^h + \beta M_3  \text{ or }  M_0 = \alpha A^h A + \beta M_3
+  // \end{equation*}
+  // where:
+  // - $A$ : dense matrix
+  // - $M_0, M_3$ : dense hermitian matrices
+  // - $\alpha, \beta$ : real *type* scalars (herk has no complex ones)
+  //
+  // M1 and M2 must be the same object A: the Generic implementation
+  // is used otherwise.
+  //
+  template <typename ALPHA_IMPL,
+            typename BETA_IMPL,
+            typename MATRIX0_IMPL,
+            typename MATRIX1_IMPL,
+            typename MATRIX2_IMPL,
+            typename MATRIX3_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
+         Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
+         const _plus_t_,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _identity_t_ op1,
+         const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
+         const _transConj_t_ op2,
+         const Dense_Matrix_Crtp<MATRIX2_IMPL>& matrix2,
+         const _product_t_,
+         const Scalar_Crtp<BETA_IMPL>& beta,
+         const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
+    requires(
+        std::is_arithmetic_v<Element_Type_t<ALPHA_IMPL>> and
+        std::is_arithmetic_v<Element_Type_t<BETA_IMPL>> and
+        Is_Hermitian_Matrix_v<MATRIX3_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
+        requires { assign(matrix0, matrix3); } and
+        requires { Blas::herk(CblasNoTrans, alpha.value(), matrix1, beta.value(), matrix0); })
+  {
+    if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
+    {
+      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+             matrix0.impl(),
+             _plus_,
+             _product_,
+             _product_,
+             alpha.impl(),
+             op1,
+             matrix1.impl(),
+             op2,
+             matrix2.impl(),
+             _product_,
+             beta.impl(),
+             matrix3.impl());
+      return;
+    }
+
+    if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+    {
+      assign(matrix0, matrix3);
+    }
+
+    assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()));
+
+    Blas::herk(CblasNoTrans, alpha.value(), matrix1, beta.value(), matrix0);
+
+    DEBUG_SET_SELECTED(selected);
+  }
+
+  template <typename ALPHA_IMPL,
+            typename BETA_IMPL,
+            typename MATRIX0_IMPL,
+            typename MATRIX1_IMPL,
+            typename MATRIX2_IMPL,
+            typename MATRIX3_IMPL>
+  void
+  assign(const Expr_Selector<Expr_Selector_Enum::Blas>& selected,
+         Dense_Matrix_Crtp<MATRIX0_IMPL>& matrix0,
+         const _plus_t_,
+         const _product_t_,
+         const _product_t_,
+         const Scalar_Crtp<ALPHA_IMPL>& alpha,
+         const _transConj_t_ op1,
+         const Dense_Matrix_Crtp<MATRIX1_IMPL>& matrix1,
+         const _identity_t_ op2,
+         const Dense_Matrix_Crtp<MATRIX2_IMPL>& matrix2,
+         const _product_t_,
+         const Scalar_Crtp<BETA_IMPL>& beta,
+         const Dense_Matrix_Crtp<MATRIX3_IMPL>& matrix3)
+    requires(
+        std::is_arithmetic_v<Element_Type_t<ALPHA_IMPL>> and
+        std::is_arithmetic_v<Element_Type_t<BETA_IMPL>> and
+        Is_Hermitian_Matrix_v<MATRIX3_IMPL> and Is_Full_Matrix_v<MATRIX2_IMPL> and
+        requires { assign(matrix0, matrix3); } and
+        requires { Blas::herk(CblasConjTrans, alpha.value(), matrix1, beta.value(), matrix0); })
+  {
+    if (not same_mathematical_object_p(matrix1.impl(), matrix2.impl()))
+    {
+      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+             matrix0.impl(),
+             _plus_,
+             _product_,
+             _product_,
+             alpha.impl(),
+             op1,
+             matrix1.impl(),
+             op2,
+             matrix2.impl(),
+             _product_,
+             beta.impl(),
+             matrix3.impl());
+      return;
+    }
+
+    if (not same_mathematical_object_p(matrix0.impl(), matrix3.impl()))
+    {
+      assign(matrix0, matrix3);
+    }
+
+    assert(are_not_aliased_p(matrix0.impl(), matrix1.impl()));
+
+    Blas::herk(CblasConjTrans, alpha.value(), matrix1, beta.value(), matrix0);
 
     DEBUG_SET_SELECTED(selected);
   }

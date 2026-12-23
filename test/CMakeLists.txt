@@ -77,6 +77,7 @@ la_add_tests(dense
   vector_comparison_operators
   matrix_comparison_operators
   vector_create_generic_view
+  view_rebind
   matrix_create_generic_view)
 
 la_add_tests(expr

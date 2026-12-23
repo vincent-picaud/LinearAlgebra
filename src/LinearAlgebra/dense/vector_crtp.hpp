@@ -202,6 +202,34 @@ namespace LinearAlgebra
       return base_type::as_const().as_generic_view();
     }
 
+    // A view of the whole vector which, unlike as_generic_view(),
+    // keeps the static size and increment. The view is constant if
+    // the vector (or the viewed data) is.
+    auto
+    as_view()
+    {
+      if constexpr (std::is_const_v<std::remove_pointer_t<decltype(this->data())>>)
+      {
+        return as_const_view();
+      }
+      else
+      {
+        return Default_Vector_View<element_type, size_type, increment_type>(
+            data(), size_type(base_type::impl().size()), increment());
+      }
+    }
+    auto
+    as_view() const
+    {
+      return as_const_view();
+    }
+    auto
+    as_const_view() const
+    {
+      return Default_Vector_Const_View<element_type, size_type, increment_type>(
+          data(), size_type(base_type::impl().size()), increment());
+    }
+
     // auto makes sense for const views
     auto*
     data()

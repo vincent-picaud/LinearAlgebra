@@ -7,25 +7,6 @@
 =M1= must be square (an assertion checks it, as in the Blas
 implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][expr/v_eq_a_inv_Mv/generic.hpp]]).
 
-* API
-
-These items are also in the [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]] of the README.
-
-** TODO as_view()
-
-Add =as_view()=, similar to =as_generic_view()=.
-
-** TODO rebind() for views
-
-Views can be built empty: add a =rebind()= method to make them point
-to some data afterwards. Caveat: constness (a const view must not be
-rebound to non-const data, and conversely).
-
-** TODO Examples of generic views
-
-Add examples of =as_generic_view()=, which eases the interfacing with
-non generic code (functions compiled in a =.cpp= file...).
-
 * Notes
 
 - The table of contents of the README is maintained by hand: a new

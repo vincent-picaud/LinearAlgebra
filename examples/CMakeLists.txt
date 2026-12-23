@@ -6,6 +6,7 @@ set(la_examples
   expr_usage_2
   vector_block
   matrix_view
+  generic_view
   conjugate_gradients
   lb_ub
   vector_extra_constructors

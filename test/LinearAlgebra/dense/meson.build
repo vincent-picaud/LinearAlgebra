@@ -26,6 +26,7 @@ test_array = [
   ['matrix_comparison_operators_test','matrix_comparison_operators_exe','matrix_comparison_operators.cpp'],
   # ------
   ['vector_create_generic_view_test','vector_create_generic_view_exe','vector_create_generic_view.cpp'],
+  ['view_rebind_test','view_rebind_exe','view_rebind.cpp'],
   ['matrix_create_generic_view_test','matrix_create_generic_view_exe','matrix_create_generic_view.cpp'],
 ]
 

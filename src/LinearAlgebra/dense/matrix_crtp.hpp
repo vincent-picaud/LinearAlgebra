@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <iomanip>
 
+#include "LinearAlgebra/dense/matrix_fwd.hpp"
 #include "LinearAlgebra/dense/vmt_crtp.hpp"
 #include "LinearAlgebra/expr/X_eq_alpha_matrix.hpp"
 #include "LinearAlgebra/expr/copy.hpp"
@@ -176,6 +177,44 @@ namespace LinearAlgebra
     as_generic_const_view() const
     {
       return base_type::as_const().as_generic_view();
+    }
+
+    // A view of the whole matrix which, unlike as_generic_view(),
+    // keeps the static sizes and leading dimension. The view is
+    // constant if the matrix (or the viewed data) is.
+    auto
+    as_view()
+    {
+      if constexpr (std::is_const_v<std::remove_pointer_t<decltype(this->data())>>)
+      {
+        return as_const_view();
+      }
+      else
+      {
+        return Default_Matrix_View<element_type,
+                                   matrix_special_structure_type::value,
+                                   storage_scheme_type::matrix_storage_mask_type::value,
+                                   typename storage_scheme_type::I_size_type,
+                                   typename storage_scheme_type::J_size_type,
+                                   leading_dimension_type>(
+            data(), this->I_size(), this->J_size(), this->leading_dimension());
+      }
+    }
+    auto
+    as_view() const
+    {
+      return as_const_view();
+    }
+    auto
+    as_const_view() const
+    {
+      return Default_Matrix_Const_View<element_type,
+                                       matrix_special_structure_type::value,
+                                       storage_scheme_type::matrix_storage_mask_type::value,
+                                       typename storage_scheme_type::I_size_type,
+                                       typename storage_scheme_type::J_size_type,
+                                       leading_dimension_type>(
+          data(), this->I_size(), this->J_size(), this->leading_dimension());
     }
 
     // auto makes sense for const views

@@ -2,6 +2,7 @@
 
 #define HAS_VECTOR
 
+#include <utility>
 #include <type_traits>
 
 #include "LinearAlgebra/dense/memory_chunk.hpp"
@@ -228,6 +229,38 @@ namespace LinearAlgebra
     //         deep copy is performed, but for view construction we
     //         can only do a shallow copy.
     //
+    ////////////
+    // Rebind //
+    ////////////
+    //
+    // Makes the view point to other data (operator= copies the
+    // elements)
+   public:
+    void
+    rebind(T* data, const SIZE_TYPE n, const INCREMENT_TYPE inc)
+    {
+      this->_storage_scheme = storage_scheme_type(n, inc);
+      this->_memory_chunk   = memory_chunk_type(data, this->_storage_scheme.required_capacity());
+    }
+    // source: not constant
+    template <typename IMPL>
+      requires std::is_convertible_v<typename Dense_Vector_Crtp<IMPL>::size_type, SIZE_TYPE> and
+               std::is_convertible_v<typename Dense_Vector_Crtp<IMPL>::increment_type,
+                                     INCREMENT_TYPE> and
+               std::is_convertible_v<decltype(std::declval<Dense_Vector_Crtp<IMPL>&>().data()), T*>
+    void
+    rebind(Dense_Vector_Crtp<IMPL>& source)
+    {
+      rebind(source.data(), source.size(), source.increment());
+    }
+    // temporary view
+    template <typename SIZE, typename INCREMENT>
+    void
+    rebind(Default_Vector_View<T, SIZE, INCREMENT>&& source)
+    {
+      rebind(source);
+    }
+
     ////////////////////
     // Public Methods //
     ////////////////////
@@ -331,6 +364,45 @@ namespace LinearAlgebra
 
     // CAVEAT: do NOT define construction using "storable" vector ->
     //         see Default_Vector_View comment
+
+    ////////////
+    // Rebind //
+    ////////////
+    //
+    // Makes the view point to other data (operator= copies the
+    // elements)
+   public:
+    void
+    rebind(const T* data, const SIZE_TYPE n, const INCREMENT_TYPE inc)
+    {
+      this->_storage_scheme = storage_scheme_type(n, inc);
+      this->_memory_chunk   = memory_chunk_type(data, this->_storage_scheme.required_capacity());
+    }
+    template <typename IMPL>
+      requires std::is_convertible_v<typename Dense_Vector_Crtp<IMPL>::size_type, SIZE_TYPE> and
+               std::is_convertible_v<typename Dense_Vector_Crtp<IMPL>::increment_type,
+                                     INCREMENT_TYPE> and
+               std::is_same_v<typename Dense_Vector_Crtp<IMPL>::element_type, T>
+    void
+    rebind(const Dense_Vector_Crtp<IMPL>& source)
+    {
+      rebind(source.data(), source.size(), source.increment());
+    }
+    // a temporary container would be destroyed, a temporary view can be used
+    template <typename IMPL>
+    void rebind(const Dense_Vector_Crtp<IMPL>&&) = delete;
+    template <typename SIZE, typename INCREMENT>
+    void
+    rebind(Default_Vector_View<T, SIZE, INCREMENT>&& source)
+    {
+      rebind(std::as_const(source));
+    }
+    template <typename SIZE, typename INCREMENT>
+    void
+    rebind(Default_Vector_Const_View<T, SIZE, INCREMENT>&& source)
+    {
+      rebind(std::as_const(source));
+    }
 
     ////////////////////
     // Public Methods //

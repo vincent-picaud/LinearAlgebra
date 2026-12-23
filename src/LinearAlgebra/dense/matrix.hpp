@@ -2,6 +2,7 @@
 
 #define HAS_MATRIX
 
+#include <utility>
 #include "LinearAlgebra/dense/matrix_crtp.hpp"
 #include "LinearAlgebra/dense/matrix_fwd.hpp"
 #include "LinearAlgebra/dense/matrix_special_structure_enum.hpp"
@@ -399,6 +400,49 @@ namespace LinearAlgebra
       assert((not Matrix_Special_Structure_Imposes_Square_Matrix<SPECIAL_STRUCTURE>::value) ||
              (base_type::I_size() == base_type::J_size()));
     }
+    ////////////
+    // Rebind //
+    ////////////
+    //
+    // Makes the view point to other data (operator= copies the
+    // elements)
+   public:
+    void
+    rebind(T* data,
+           const I_SIZE_TYPE n,
+           const J_SIZE_TYPE m,
+           const LEADING_DIMENSION_TYPE ld)
+    {
+      assert((not Matrix_Special_Structure_Imposes_Square_Matrix<SPECIAL_STRUCTURE>::value) ||
+             (n == m));
+
+      this->_storage_scheme = storage_scheme_type(n, m, ld);
+      this->_memory_chunk   = memory_chunk_type(data, this->_storage_scheme.required_capacity());
+    }
+    // source: not constant, with the same special structure and mask
+    template <typename IMPL>
+      requires(Dense_Matrix_Crtp<IMPL>::matrix_special_structure_type::value == SPECIAL_STRUCTURE and
+               Dense_Matrix_Crtp<IMPL>::storage_scheme_type::matrix_storage_mask_type::value == MASK and
+               std::is_convertible_v<typename Dense_Matrix_Crtp<IMPL>::storage_scheme_type::I_size_type,
+                                     I_SIZE_TYPE> and
+               std::is_convertible_v<typename Dense_Matrix_Crtp<IMPL>::storage_scheme_type::J_size_type,
+                                     J_SIZE_TYPE> and
+               std::is_convertible_v<typename Dense_Matrix_Crtp<IMPL>::leading_dimension_type,
+                                     LEADING_DIMENSION_TYPE> and
+               std::is_convertible_v<decltype(std::declval<Dense_Matrix_Crtp<IMPL>&>().data()), T*>)
+    void
+    rebind(Dense_Matrix_Crtp<IMPL>& source)
+    {
+      rebind(source.data(), source.I_size(), source.J_size(), source.leading_dimension());
+    }
+    // temporary view
+    template <typename I_SIZE, typename J_SIZE, typename LD>
+    void
+    rebind(Default_Matrix_View<T, SPECIAL_STRUCTURE, MASK, I_SIZE, J_SIZE, LD>&& source)
+    {
+      rebind(source);
+    }
+
     ////////////////////
     // Public Methods //
     ////////////////////
@@ -539,6 +583,57 @@ namespace LinearAlgebra
     {
       assert((not Matrix_Special_Structure_Imposes_Square_Matrix<SPECIAL_STRUCTURE>::value) ||
              (base_type::I_size() == base_type::J_size()));
+    }
+
+    ////////////
+    // Rebind //
+    ////////////
+    //
+    // Makes the view point to other data (operator= copies the
+    // elements)
+   public:
+    void
+    rebind(const T* data,
+           const I_SIZE_TYPE n,
+           const J_SIZE_TYPE m,
+           const LEADING_DIMENSION_TYPE ld)
+    {
+      assert((not Matrix_Special_Structure_Imposes_Square_Matrix<SPECIAL_STRUCTURE>::value) ||
+             (n == m));
+
+      this->_storage_scheme = storage_scheme_type(n, m, ld);
+      this->_memory_chunk   = memory_chunk_type(data, this->_storage_scheme.required_capacity());
+    }
+    // source: with the same special structure and mask
+    template <typename IMPL>
+      requires(Dense_Matrix_Crtp<IMPL>::matrix_special_structure_type::value == SPECIAL_STRUCTURE and
+               Dense_Matrix_Crtp<IMPL>::storage_scheme_type::matrix_storage_mask_type::value == MASK and
+               std::is_convertible_v<typename Dense_Matrix_Crtp<IMPL>::storage_scheme_type::I_size_type,
+                                     I_SIZE_TYPE> and
+               std::is_convertible_v<typename Dense_Matrix_Crtp<IMPL>::storage_scheme_type::J_size_type,
+                                     J_SIZE_TYPE> and
+               std::is_convertible_v<typename Dense_Matrix_Crtp<IMPL>::leading_dimension_type,
+                                     LEADING_DIMENSION_TYPE> and
+               std::is_same_v<typename Dense_Matrix_Crtp<IMPL>::element_type, T>)
+    void
+    rebind(const Dense_Matrix_Crtp<IMPL>& source)
+    {
+      rebind(source.data(), source.I_size(), source.J_size(), source.leading_dimension());
+    }
+    // a temporary container would be destroyed, a temporary view can be used
+    template <typename IMPL>
+    void rebind(const Dense_Matrix_Crtp<IMPL>&&) = delete;
+    template <typename I_SIZE, typename J_SIZE, typename LD>
+    void
+    rebind(Default_Matrix_View<T, SPECIAL_STRUCTURE, MASK, I_SIZE, J_SIZE, LD>&& source)
+    {
+      rebind(std::as_const(source));
+    }
+    template <typename I_SIZE, typename J_SIZE, typename LD>
+    void
+    rebind(Default_Matrix_Const_View<T, SPECIAL_STRUCTURE, MASK, I_SIZE, J_SIZE, LD>&& source)
+    {
+      rebind(std::as_const(source));
     }
 
     ////////////////////

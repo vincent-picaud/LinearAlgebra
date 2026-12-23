@@ -67,6 +67,22 @@ The goals are:
 - a concise wrapping of [[https://github.com/xianyi/OpenBLAS][Blas]] and Lapacke, with a generic fallback when
   they cannot be used.
 
+About compile time, here are *preliminary results* only, measured on
+small artificial programs (g++ 16.2, =-O2 -DNDEBUG=, best of three
+compilations, link not included):
+
+| Program                        | LinearAlgebra | Eigen 5.0.1 (=Eigen/Core=) |
+|--------------------------------+---------------+----------------------------|
+| include only                   | 0.48 s        | 0.79 s                     |
+| =A*B= and =A*x=                | 0.78 s        | 1.86 s                     |
+| static size 4x4                | 0.88 s        | 1.06 s                     |
+| mixed operations, =double=     | 1.51 s        | 3.01 s                     |
+| mixed operations, 4 types      | 5.31 s        | 10.77 s                    |
+
+At =-O0= the gap is small or null for the last three programs.
+LinearAlgebra relies on a precompiled Blas, whereas Eigen compiles its
+own kernels by default. Run-time speed was not measured.
+
 ** A first example
   :PROPERTIES:
   :ID:       9425bf6c-07e7-4064-bb61-f06200c22695

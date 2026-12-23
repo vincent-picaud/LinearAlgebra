@@ -27,7 +27,25 @@ only make them faster.
 
 ** TODO symm and trmm for products with a structured matrix
 
+** TODO hemm for products with a hermitian matrix
+
+=M0 = alpha op1(M1) op2(M2) + beta M3= with a hermitian =M1= or =M2=
+and a full =M0=.
+
 ** TODO i?amax for norm_inf
+
+* New expressions
+
+Blas subroutines that need a new expression: it has to be added with
+its generic implementation first.
+
+** TODO trsm: M0 = alpha op(M1)^-1 M2
+
+Triangular solve with several right-hand sides, =M1= triangular.
+
+** TODO ger: rank one update M0 = alpha v1 transpose(v2) + M0
+
+=geru= and =gerc= (conjugated =v2=) for complex elements.
 
 * API
 

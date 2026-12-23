@@ -44,7 +44,7 @@ namespace LinearAlgebra::Blas
   // - [ ] : FUNCTION   _DOTU ( N,         X, INCX, Y, INCY )                              C, Z
   // - [X] : FUNCTION   _DOTC ( N,         X, INCX, Y, INCY )                              C, Z
   // - [ ] : FUNCTION   __DOT ( N,  ALPHA, X, INCX, Y, INCY )                              SDS
-  // - [ ] : FUNCTION   _NRM2 ( N,         X, INCX )                                       S, D, SC, DZ
+  // - [X] : FUNCTION   _NRM2 ( N,         X, INCX )                                       S, D, SC, DZ
   // - [ ] : FUNCTION   _ASUM ( N,         X, INCX )                                       S, D, SC, DZ
   // - [X] : FUNCTION   I_AMAX( N,         X, INCX )                                       S, D, C, Z
 
@@ -489,7 +489,7 @@ namespace LinearAlgebra::Blas
   //
   //                 options                          dim      scalar matrix  matrix  scalar matrix  prefixes
   //
-  // - [ ] : _GEMM (             TRANSA, TRANSB,      M, N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
+  // - [X] : _GEMM (             TRANSA, TRANSB,      M, N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
   // - [X] : _SYMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
   // - [X] : _HEMM ( SIDE, UPLO,                      M, N,    ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
   // - [X] : _SYRK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) S, D, C, Z

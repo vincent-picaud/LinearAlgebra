@@ -7,6 +7,17 @@
 =M1= must be square (an assertion checks it, as in the Blas
 implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][expr/v_eq_a_inv_Mv/generic.hpp]]).
 
+* Plug Blas routines
+
+** TODO syr, her: symmetric and hermitian rank one update
+
+=M0 = alpha v1 transpose(v1) + M0= (=M0= symmetric, real elements) and
+=M0 = alpha v1 transConj(v1) + M0= (=M0= hermitian, complex elements,
+real =alpha=).
+
+The expression exists, only the generic implementation computes these
+cases: see [[file:src/LinearAlgebra/expr/M_eq_avv_bM/blas.hpp][expr/M_eq_avv_bM/blas.hpp]].
+
 * API
 
 These items are also in the [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]] of the README.

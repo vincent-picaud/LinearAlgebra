@@ -14,11 +14,14 @@
 
 #include "LinearAlgebra/dense/matrix.hpp"
 #include "LinearAlgebra/dense/vector.hpp"
+#include "LinearAlgebra/dense/vector_similar.hpp"
 
 #include "LinearAlgebra/utils/all_same_type.hpp"
 #include "LinearAlgebra/utils/element_type.hpp"
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
 
+#include <algorithm>
+#include <cassert>
 #include <concepts>
 
 namespace LinearAlgebra::Lapack
@@ -97,6 +100,10 @@ namespace LinearAlgebra::Lapack
   [[nodiscard]] lapack_int
   gels(const _matrix_unary_op_t_<OP>, Dense_Matrix_Crtp<MA_IMPL>& A, Dense_Vector_Crtp<VB_IMPL>& B)
   {
+    // B: right hand side, then solution
+    const std::size_t ldb = std::max<std::size_t>({1, A.I_size(), A.J_size()});
+    assert(B.size() >= std::max<std::size_t>(A.I_size(), A.J_size()));
+
     if (B.increment() == 1)
     {
       return Lapack::gels(Lapack::Lapack_Order_Enum::Column_Major,
@@ -107,23 +114,26 @@ namespace LinearAlgebra::Lapack
                           A.data(),
                           A.leading_dimension(),
                           B.data(),
-                          A.I_size());
+                          ldb);
     }
 
-    // Must copy B to have
+    // Lapack needs a unit increment: solve in a copy
     auto B_cpy = similar(B);
     B_cpy      = B;
     assert(B_cpy.increment() == 1);
 
-    return Lapack::gels(Lapack::Lapack_Order_Enum::Column_Major,
-                        Lapack::To_Lapack_Transpose_v<OP>,
-                        A.I_size(),
-                        A.J_size(),
-                        1,
-                        A.data(),
-                        A.leading_dimension(),
-                        B_cpy.data(),
-                        A.I_size());
+    const lapack_int info = Lapack::gels(Lapack::Lapack_Order_Enum::Column_Major,
+                                         Lapack::To_Lapack_Transpose_v<OP>,
+                                         A.I_size(),
+                                         A.J_size(),
+                                         1,
+                                         A.data(),
+                                         A.leading_dimension(),
+                                         B_cpy.data(),
+                                         ldb);
+    B = B_cpy;  // the solution
+
+    return info;
   }
 
   //////////////////////////////////////////////////////////////////
@@ -182,19 +192,22 @@ namespace LinearAlgebra::Lapack
                            A.I_size());
     }
 
-    // Must copy B to have
+    // Lapack needs a unit increment: solve in a copy
     auto B_cpy = similar(B);
     B_cpy      = B;
     assert(B_cpy.increment() == 1);
 
-    return Lapack::potrs(Lapack::Lapack_Order_Enum::Column_Major,
-                         Lapack::To_Lapack_UpLo_v<MA_IMPL>,
-                         A.I_size(),
-                         1,
-                         A.data(),
-                         A.leading_dimension(),
-                         B_cpy.data(),
-                         A.I_size());
+    const lapack_int info = Lapack::potrs(Lapack::Lapack_Order_Enum::Column_Major,
+                                          Lapack::To_Lapack_UpLo_v<MA_IMPL>,
+                                          A.I_size(),
+                                          1,
+                                          A.data(),
+                                          A.leading_dimension(),
+                                          B_cpy.data(),
+                                          A.I_size());
+    B = B_cpy;  // the solution
+
+    return info;
   }
 
   //================================================================
@@ -233,18 +246,21 @@ namespace LinearAlgebra::Lapack
                           A.I_size());
     }
 
-    // Must copy B to have
+    // Lapack needs a unit increment: solve in a copy
     auto B_cpy = similar(B);
     B_cpy      = B;
     assert(B_cpy.increment() == 1);
 
-    return Lapack::posv(Lapack::Lapack_Order_Enum::Column_Major,
-                        Lapack::To_Lapack_UpLo_v<MA_IMPL>,
-                        A.I_size(),
-                        1,
-                        A.data(),
-                        A.leading_dimension(),
-                        B_cpy.data(),
-                        A.I_size());
+    const lapack_int info = Lapack::posv(Lapack::Lapack_Order_Enum::Column_Major,
+                                         Lapack::To_Lapack_UpLo_v<MA_IMPL>,
+                                         A.I_size(),
+                                         1,
+                                         A.data(),
+                                         A.leading_dimension(),
+                                         B_cpy.data(),
+                                         A.I_size());
+    B = B_cpy;  // the solution
+
+    return info;
   }
 }  // namespace LinearAlgebra::Lapack

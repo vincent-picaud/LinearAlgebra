@@ -60,3 +60,40 @@ TEST(gels, basic_ls_matrix_rhs)
   EXPECT_FLOAT_EQ(b(1, 1), 2 * 2);
   EXPECT_FLOAT_EQ(b(2, 1), 2 * 3);
 }
+
+// Right hand side with an increment: the solution is written back
+TEST(gels, vector_rhs_with_increment)
+{
+  Matrix<double> M(3, 2);
+  M       = 0;
+  M(0, 0) = M(1, 1) = 2;
+  std::vector<double> data(6, -1.);
+  auto b = create_vector_view(data.data(), 3, 2);
+  b      = 4;
+
+  EXPECT_EQ(Lapack::gels(_identity_, M, b), 0);
+
+  EXPECT_DOUBLE_EQ(b[0], 2);
+  EXPECT_DOUBLE_EQ(b[1], 2);
+  EXPECT_EQ(data[1], -1);  // between the elements: untouched
+}
+
+// More unknowns than equations: minimum norm solution, the right hand
+// side having max(m, n) elements
+TEST(gels, underdetermined_vector_rhs)
+{
+  for (const std::size_t increment : {1, 2})
+  {
+    Matrix<double> M(2, 3);
+    M       = 0;
+    M(0, 0) = M(1, 1) = 2;
+    std::vector<double> data(3 * increment, 4.);
+    auto b = create_vector_view(data.data(), 3, increment);
+
+    EXPECT_EQ(Lapack::gels(_identity_, M, b), 0) << increment;
+
+    EXPECT_DOUBLE_EQ(b[0], 2) << increment;
+    EXPECT_DOUBLE_EQ(b[1], 2) << increment;
+    EXPECT_DOUBLE_EQ(b[2], 0) << increment;
+  }
+}

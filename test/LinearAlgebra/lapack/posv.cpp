@@ -1,6 +1,7 @@
 #include "LinearAlgebra/dense/matrix_crtp.hpp"
 #include "LinearAlgebra/dense/matrix_fwd.hpp"
 #include "LinearAlgebra/lapack/subroutines.hpp"
+#include "LinearAlgebra/lapack/subroutines_dense.hpp"
 #include "LinearAlgebra/lapack/to_lapack_uplo.hpp"
 
 #include "LinearAlgebra/dense/matrix.hpp"
@@ -61,4 +62,24 @@ TEST(Posv, sfinae)
   posv(B, A);
 
   EXPECT_FALSE(Is_Symmetric_Matrix_v<Vector<double>>);
+}
+
+// Right hand side with an increment: the solution is written back
+TEST(posv, vector_rhs_with_increment)
+{
+  Symmetric_Matrix<double> A(2, 2);
+  A       = 0;
+  A(0, 0) = A(1, 1) = 4;
+  std::vector<double> data(4, 8.);
+  auto b = create_vector_view(data.data(), 2, 2);
+
+  EXPECT_EQ(Lapack::posv(A, b), 0);  // A now holds its Cholesky factor
+  EXPECT_DOUBLE_EQ(b[0], 2);
+  EXPECT_DOUBLE_EQ(b[1], 2);
+
+  b = 8;
+  EXPECT_EQ(Lapack::potrs(A, b), 0);
+  EXPECT_DOUBLE_EQ(b[0], 2);
+  EXPECT_DOUBLE_EQ(b[1], 2);
+  EXPECT_EQ(data[1], 8);  // between the elements: untouched
 }

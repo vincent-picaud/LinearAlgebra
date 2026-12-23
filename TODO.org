@@ -7,15 +7,6 @@
 =M1= must be square (an assertion checks it, as in the Blas
 implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][expr/v_eq_a_inv_Mv/generic.hpp]]).
 
-* New expressions
-
-Blas subroutines that need a new expression: it has to be added with
-its generic implementation first.
-
-** TODO ger: rank one update M0 = alpha v1 transpose(v2) + M0
-
-=geru= and =gerc= (conjugated =v2=) for complex elements.
-
 * API
 
 These items are also in the [[id:c2eb3a12-2b77-45bf-9aef-4453aef39bd9][Roadmap]] of the README.

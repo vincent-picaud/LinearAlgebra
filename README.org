@@ -251,6 +251,7 @@ structure and every =op=.
 | =M0 = alpha op(M1)^-1 op(M2)=        | as Generic        | =trsm=, also for =M0 = alpha op(M2) op(M1)^-1=                                                             | ✓ (=M1= square triangular, =M0= full)       |
 | =M0 = alpha op(M1) op(M2)=           | as Generic        | =trmm= (one square triangular factor), =gemm=, =symm=, =hemm=, =syrk=, =herk= (see below)                  | ✓ (=M0= full, symmetric or hermitian)       |
 | =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full), =symm=, =hemm= (one symmetric or hermitian factor), =syrk=, =herk= (see below)          | ✓ (=M0=, =M3= full, symmetric or hermitian) |
+| =M0 = alpha v1 op(v2) + beta M3=     | as Generic        | =ger=, =geru=, =gerc= (=M0=, =M3= full)                                                                    | ✓, and without =beta M3=                    |
 
 Notes:
 - the Blas column only applies to =float=, =double=,
@@ -270,6 +271,9 @@ Notes:
   =M1= is a square triangular (or unit triangular) matrix, written
   =inverse(M1)=. =trsm= applies when =M2= is full and without =op=;
   =M0= can be =M2= (=B = inverse(L) * B=, in place),
+- in =M0 = alpha v1 op(v2) + beta M3=, =op= is =transpose= or
+  =transConj=. =v1= and =v2= can be a column and a row of =M0=: they
+  are then copied first,
 - the Blas matrix products apply when:
   - =trmm=: =M0= and one factor are full, the other factor is a square
     triangular (or unit triangular) matrix, the full one without =op=.
@@ -293,7 +297,8 @@ Notes:
 - the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
   =copy.hpp=, =X_eq_aX.hpp=, =X_eq_neg_X.hpp=, =X0_eq_aX1_X2.hpp=,
   =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp=,
-  =M_eq_aMM.hpp=, =M_eq_aMM_bM.hpp= and =M_eq_a_inv_MM.hpp=.
+  =M_eq_aMM.hpp=, =M_eq_aMM_bM.hpp=, =M_eq_a_inv_MM.hpp= and
+  =M_eq_avv_bM.hpp=.
 
 Every other way of writing these expressions reaches the master form,
 for instance:
@@ -309,6 +314,7 @@ for instance:
 | =w = inverse(L) * w=           | =v0 = alpha op(M)^-1 v1=, =alpha = 1=   |
 | =C = 2 * A * transpose(B) + C= | =M0 = alpha op(M1) op(M2) + beta M3=   |
 | =X = inverse(L) * B=           | =M0 = alpha op(M1)^-1 op(M2)=, =alpha = 1= |
+| =M = M - x * transpose(y)=     | =M0 = alpha v1 op(v2) + beta M3=, =alpha = -1= |
 | =C = A * B=                    | =M0 = alpha op(M1) op(M2)=, =alpha = 1= |
 
 The scalar functions are dispatched the same way (Static, then Blas,

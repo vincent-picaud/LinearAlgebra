@@ -20,6 +20,7 @@ test_array = [
   'M_eq_aMM_bM',
   'M_eq_aMM',
   'M_eq_a_inv_MM',
+  'M_eq_avv_bM',
   'v_eq_aMv_bv',
 
   # TODO 'v_eq_aMv',

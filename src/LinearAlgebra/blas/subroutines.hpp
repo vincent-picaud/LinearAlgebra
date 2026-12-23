@@ -227,9 +227,9 @@ namespace LinearAlgebra::Blas
   //
   // - [ ] :         options            dim   scalar vector   vector   matrix  prefixes
   //
-  // - [ ] : _GER  (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
-  // - [ ] : _GERU (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
-  // - [ ] : _GERC (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
+  // - [X] : _GER  (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
+  // - [X] : _GERU (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
+  // - [X] : _GERC (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
   // - [ ] : _HER  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) C, Z
   // - [ ] : _HPR  ( UPLO,                 N, ALPHA, X, INCX,          AP )     C, Z
   // - [ ] : _HER2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
@@ -1095,5 +1095,105 @@ namespace LinearAlgebra::Blas
     BLAS_DEBUG_LOG;
 
     cblas_ztrsm(order, side, uplo, trans, diag, m, n, &alpha, a, lda, b, ldb);
+  }
+
+  // Xger: A=α.x.y^t+A (ger, geru) or A=α.x.y^h+A (gerc)
+  //================
+  //
+  inline void
+  ger(const enum CBLAS_ORDER order,
+       const std::size_t m,
+       const std::size_t n,
+       const float alpha,
+       const float *x,
+       const std::size_t incx,
+       const float *y,
+       const std::size_t incy,
+       float *a,
+       const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_sger(order, m, n, alpha, x, incx, y, incy, a, lda);
+  }
+  inline void
+  ger(const enum CBLAS_ORDER order,
+       const std::size_t m,
+       const std::size_t n,
+       const double alpha,
+       const double *x,
+       const std::size_t incx,
+       const double *y,
+       const std::size_t incy,
+       double *a,
+       const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_dger(order, m, n, alpha, x, incx, y, incy, a, lda);
+  }
+  inline void
+  geru(const enum CBLAS_ORDER order,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *x,
+       const std::size_t incx,
+       const std::complex<float> *y,
+       const std::size_t incy,
+       std::complex<float> *a,
+       const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_cgeru(order, m, n, &alpha, x, incx, y, incy, a, lda);
+  }
+  inline void
+  gerc(const enum CBLAS_ORDER order,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *x,
+       const std::size_t incx,
+       const std::complex<float> *y,
+       const std::size_t incy,
+       std::complex<float> *a,
+       const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_cgerc(order, m, n, &alpha, x, incx, y, incy, a, lda);
+  }
+  inline void
+  geru(const enum CBLAS_ORDER order,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *x,
+       const std::size_t incx,
+       const std::complex<double> *y,
+       const std::size_t incy,
+       std::complex<double> *a,
+       const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zgeru(order, m, n, &alpha, x, incx, y, incy, a, lda);
+  }
+  inline void
+  gerc(const enum CBLAS_ORDER order,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *x,
+       const std::size_t incx,
+       const std::complex<double> *y,
+       const std::size_t incy,
+       std::complex<double> *a,
+       const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zgerc(order, m, n, &alpha, x, incx, y, incy, a, lda);
   }
 }  // namespace LinearAlgebra::Blas

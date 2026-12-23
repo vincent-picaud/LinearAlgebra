@@ -148,9 +148,9 @@ namespace LinearAlgebra::Blas
   //
   // - [ ] :         options            dim   scalar vector   vector   matrix  prefixes
   //
-  // - [ ] : _GER  (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
-  // - [ ] : _GERU (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
-  // - [ ] : _GERC (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
+  // - [X] : _GER  (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
+  // - [X] : _GERU (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
+  // - [X] : _GERC (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
   // - [ ] : _HER  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) C, Z
   // - [ ] : _HPR  ( UPLO,                 N, ALPHA, X, INCX,          AP )     C, Z
   // - [ ] : _HER2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
@@ -269,6 +269,47 @@ namespace LinearAlgebra::Blas
          beta,
          Y.data(),
          Y.increment());
+  }
+
+  //==== ger, geru, gerc ====
+  //
+  // A = alpha x op(y) + A, op = transpose or transConj, A: full
+  //
+  template <Matrix_Unary_Op_Enum OP, typename X_IMPL, typename Y_IMPL, typename A_IMPL>
+    requires((OP == Matrix_Unary_Op_Enum::Transpose) or
+             (OP == Matrix_Unary_Op_Enum::TransConj)) and
+            Is_Full_Matrix_v<A_IMPL> and Blas_Same_Element_Type<X_IMPL, Y_IMPL, A_IMPL> and
+            Blas_Scalar<A_IMPL> and Blas_Writable<A_IMPL>
+  void
+  ger(const Element_Type_t<A_IMPL>& alpha,
+      const Dense_Vector_Crtp<X_IMPL>& x,
+      const _matrix_unary_op_t_<OP>,
+      const Dense_Vector_Crtp<Y_IMPL>& y,
+      Dense_Matrix_Crtp<A_IMPL>& A)
+  {
+    assert(A.I_size() == x.size() and A.J_size() == y.size());
+    assert(are_not_aliased_p(A, x) and are_not_aliased_p(A, y));
+
+    const auto call = [&](const auto subroutine)
+    {
+      subroutine(CblasColMajor,
+                 A.I_size(),
+                 A.J_size(),
+                 alpha,
+                 x.data(),
+                 x.increment(),
+                 y.data(),
+                 y.increment(),
+                 A.data(),
+                 A.leading_dimension());
+    };
+
+    if constexpr (Blas_Real_Scalar<A_IMPL>)
+      call([](const auto&... args) { ger(args...); });
+    else if constexpr (OP == Matrix_Unary_Op_Enum::Transpose)
+      call([](const auto&... args) { geru(args...); });
+    else
+      call([](const auto&... args) { gerc(args...); });
   }
 
   //==== gemv ====

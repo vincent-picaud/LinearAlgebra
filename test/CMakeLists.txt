@@ -92,6 +92,7 @@ la_add_tests(expr
   M_eq_aMM_bM
   M_eq_aMM
   M_eq_a_inv_MM
+  M_eq_avv_bM
   v_eq_aMv_bv
   v_eq_a_inv_Mv
   X_eq_neg_X

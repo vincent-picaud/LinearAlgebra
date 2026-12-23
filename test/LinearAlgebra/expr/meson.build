@@ -18,6 +18,7 @@ test_array = [
 
   # new implementation 
   'M_eq_aMM_bM',
+  'M_eq_aMM',
   'v_eq_aMv_bv',
 
   # TODO 'v_eq_aMv',

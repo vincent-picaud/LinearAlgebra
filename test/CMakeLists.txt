@@ -90,6 +90,7 @@ la_add_tests(expr
   X0_assign_alpha_X1_plus_X0
   V0_assign_alpha_op_M_VX_header
   M_eq_aMM_bM
+  M_eq_aMM
   v_eq_aMv_bv
   v_eq_a_inv_Mv
   X_eq_neg_X

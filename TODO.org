@@ -12,12 +12,6 @@ implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][exp
 Blas subroutines that need a new expression: it has to be added with
 its generic implementation first.
 
-** TODO trmm: M0 = alpha op(M1) M2
-
-Product with a triangular =M1=. =trmm= has no =beta M3= term, hence it
-cannot implement =M0 = alpha op(M1) op(M2) + beta M3=, the only matrix
-product of the library (=M0 = M1 * M2= does not compile).
-
 ** TODO trsm: M0 = alpha op(M1)^-1 M2
 
 Triangular solve with several right-hand sides, =M1= triangular.

@@ -68,6 +68,13 @@ TEST(perf_warning, fallbacks)
   u = 1;
   expect_warning([&] { v = L * u; }, "trmv not used");
 
+  Lower_Triangular_Matrix<double> R(3, 2);
+  R = 1;
+  Matrix<double> D(2, 3), K(3, 3);
+  D = 1;
+  expect_warning([&] { K = R * D; }, "trmm not used, the triangular matrix is not square");
+  expect_warning([&] { K = K * K; }, "the destination is also a factor");
+
   Vector<double> x(4);
   x = 1;
   expect_warning([&] { x = 2. * x + x; }, "axpy not used");

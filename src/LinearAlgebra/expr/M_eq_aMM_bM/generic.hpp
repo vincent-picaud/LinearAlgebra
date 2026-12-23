@@ -70,6 +70,39 @@ namespace LinearAlgebra
           return T(0);
       }
     }
+    // (op1(M1) op2(M2))(i, j), M1 and M2 of any structure
+    template <typename T,
+              Matrix_Unary_Op_Enum OP1,
+              typename M1_IMPL,
+              Matrix_Unary_Op_Enum OP2,
+              typename M2_IMPL>
+    T
+    product_element(const _matrix_unary_op_t_<OP1> op1,
+                    const Dense_Matrix_Crtp<M1_IMPL>& M1,
+                    const _matrix_unary_op_t_<OP2> op2,
+                    const Dense_Matrix_Crtp<M2_IMPL>& M2,
+                    const std::size_t i,
+                    const std::size_t j)
+    {
+      constexpr bool transpose1 = does_it_transpose_matrix_dimension(_matrix_unary_op_t_<OP1>{});
+      constexpr bool transpose2 = does_it_transpose_matrix_dimension(_matrix_unary_op_t_<OP2>{});
+
+      const std::size_t K = transpose1 ? M1.I_size() : M1.J_size();
+
+      T sum = 0;
+      for (std::size_t k = 0; k < K; ++k)
+      {
+        const T op1_M1_ik = transform_scalar(op1,
+                                             transpose1 ? mathematical_element<T>(M1, k, i)
+                                                        : mathematical_element<T>(M1, i, k));
+        const T op2_M2_kj = transform_scalar(op2,
+                                             transpose2 ? mathematical_element<T>(M2, j, k)
+                                                        : mathematical_element<T>(M2, k, j));
+        sum += op1_M1_ik * op2_M2_kj;
+      }
+      return sum;
+    }
+
     // The structures of the destination M0 = ... + beta M3
     template <typename M0_IMPL, typename M3_IMPL>
     concept Matrix_Product_Destination =
@@ -131,32 +164,12 @@ namespace LinearAlgebra
     const T b   = beta.value();
     auto& M0_rw = M0.impl();
 
-    constexpr bool transpose1 = does_it_transpose_matrix_dimension(_matrix_unary_op_t_<OP1>{});
-    constexpr bool transpose2 = does_it_transpose_matrix_dimension(_matrix_unary_op_t_<OP2>{});
-
-    // op1(M1)_ik and op2(M2)_kj
-    auto op1_M1 = [&](const std::size_t i, const std::size_t k) -> T
-    {
-      return transform_scalar(op1,
-                              transpose1 ? Detail::mathematical_element<T>(M1, k, i)
-                                         : Detail::mathematical_element<T>(M1, i, k));
-    };
-    auto op2_M2 = [&](const std::size_t k, const std::size_t j) -> T
-    {
-      return transform_scalar(op2,
-                              transpose2 ? Detail::mathematical_element<T>(M2, j, k)
-                                         : Detail::mathematical_element<T>(M2, k, j));
-    };
-
-    const std::size_t K = transpose1 ? M1.I_size() : M1.J_size();
-
     // scan_indexed visits the stored elements of M0 only; the
     // element m0 = M0(i, j) is overwritten through M0_rw
     scan_indexed(
         [&](const std::size_t i, const std::size_t j, const auto& m0)
         {
-          T sum = 0;
-          for (std::size_t k = 0; k < K; ++k) sum += op1_M1(i, k) * op2_M2(k, j);
+          const T sum = Detail::product_element<T>(op1, M1, op2, M2, i, j);
 
           if constexpr (Is_Hermitian_Matrix_v<M0_IMPL>)
           {

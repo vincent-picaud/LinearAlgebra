@@ -1,6 +1,7 @@
 // Includes all known matrix patterns
 #pragma once
 
+#include "LinearAlgebra/expr/M_eq_aMM.hpp"
 #include "LinearAlgebra/expr/M_eq_aMM_bM.hpp"
 #include "LinearAlgebra/expr/X_eq_aX.hpp"
 #include "LinearAlgebra/expr/X_eq_neg_X.hpp"

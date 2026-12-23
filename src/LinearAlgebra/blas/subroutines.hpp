@@ -496,7 +496,7 @@ namespace LinearAlgebra::Blas
   // - [X] : _HERK (       UPLO, TRANS,                  N, K, ALPHA, A, LDA,         BETA,  C, LDC ) C, Z
   // - [ ] : _SYR2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
   // - [ ] : _HER2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
-  // - [ ] : _TRMM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
+  // - [X] : _TRMM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
   // - [ ] : _TRSM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
 
   //==== _gemm ====
@@ -943,5 +943,81 @@ namespace LinearAlgebra::Blas
     BLAS_DEBUG_LOG;
 
     cblas_zherk(order, uplo, trans, n, k, alpha, a, lda, beta, c, ldc);
+  }
+
+  // Xtrmm: B=α.op(A).B (side = left) or B=α.B.op(A) (side = right), A triangular
+  //================
+  //
+  inline void
+  trmm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const enum CBLAS_TRANSPOSE trans,
+       const enum CBLAS_DIAG diag,
+       const std::size_t m,
+       const std::size_t n,
+       const float alpha,
+       const float *a,
+       const std::size_t lda,
+       float *b,
+       const std::size_t ldb)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_strmm(order, side, uplo, trans, diag, m, n, alpha, a, lda, b, ldb);
+  }
+  inline void
+  trmm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const enum CBLAS_TRANSPOSE trans,
+       const enum CBLAS_DIAG diag,
+       const std::size_t m,
+       const std::size_t n,
+       const double alpha,
+       const double *a,
+       const std::size_t lda,
+       double *b,
+       const std::size_t ldb)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_dtrmm(order, side, uplo, trans, diag, m, n, alpha, a, lda, b, ldb);
+  }
+  inline void
+  trmm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const enum CBLAS_TRANSPOSE trans,
+       const enum CBLAS_DIAG diag,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<float> &alpha,
+       const std::complex<float> *a,
+       const std::size_t lda,
+       std::complex<float> *b,
+       const std::size_t ldb)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_ctrmm(order, side, uplo, trans, diag, m, n, &alpha, a, lda, b, ldb);
+  }
+  inline void
+  trmm(const enum CBLAS_ORDER order,
+       const enum CBLAS_SIDE side,
+       const enum CBLAS_UPLO uplo,
+       const enum CBLAS_TRANSPOSE trans,
+       const enum CBLAS_DIAG diag,
+       const std::size_t m,
+       const std::size_t n,
+       const std::complex<double> &alpha,
+       const std::complex<double> *a,
+       const std::size_t lda,
+       std::complex<double> *b,
+       const std::size_t ldb)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_ztrmm(order, side, uplo, trans, diag, m, n, &alpha, a, lda, b, ldb);
   }
 }  // namespace LinearAlgebra::Blas

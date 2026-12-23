@@ -176,7 +176,10 @@ call site and combination of types) when:
 - =herk= is not used because =alpha= or =beta= has a complex type,
   with a zero imaginary part,
 - =axpy= is not used because the destination overlaps an operand,
-- =trmv= is not used because the triangular matrix is not square.
+- =trmv= or =trmm= is not used because the triangular matrix is not
+  square, or =trmm= because the destination overlaps a factor,
+- a Blas matrix product is not used because the destination is also a
+  factor.
 
 * Pros and cons
   :PROPERTIES:
@@ -215,7 +218,8 @@ call site and combination of types) when:
   compile, you must write the intermediate vector yourself.
 - *Aliasing with Blas*: when Blas is used, the destination cannot be
   a factor of a product. =w = S * w= fails an assertion in debug mode;
-  write =u = S * w= then =w = u=.
+  write =u = S * w= then =w = u=. The exception is a matrix product
+  without =beta M3= term (=B = L * B=).
 - *Dense matrices only*, stored by columns. No sparse matrices, no
   SIMD intrinsics, no resizing (see [[id:3a48620f-77da-4261-a5d1-fef2457b6606][FAQ]]).
 - *Template error messages* can be long: an unsupported expression
@@ -243,6 +247,7 @@ structure and every =op=.
 | =v0 = alpha op(M) v1=                | ✓                 | =gemv= (full), =symv= (symmetric), =hemv= (hermitian), =trmv= (triangular, unit triangular) | ✓       |
 | =v0 = alpha op(M) v1 + beta v2=      | ✓                 | =gemv= (full), =symv= (symmetric), =hemv= (hermitian)                                   | ✓       |
 | =v0 = alpha op(M)^-1 v1=             | as Generic        | =trsv= (triangular, unit triangular)                                                    | ✓ (triangular, unit triangular) |
+| =M0 = alpha op(M1) op(M2)=           | as Generic        | =trmm= (one square triangular factor), =gemm=, =symm=, =hemm=, =syrk=, =herk= (see below)                  | ✓ (=M0= full, symmetric or hermitian)       |
 | =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full), =symm=, =hemm= (one symmetric or hermitian factor), =syrk=, =herk= (see below)          | ✓ (=M0=, =M3= full, symmetric or hermitian) |
 
 Notes:
@@ -255,7 +260,14 @@ Notes:
 - for a symmetric (hermitian) =M0=, only the stored triangle is
   computed: =op(M1) op(M2)= must be symmetric (hermitian). The
   diagonal of a hermitian =M0= is real,
+- =M0 = alpha op(M1) op(M2)= does not read =M0=, which can be =M1= or
+  =M2=: =B = L * B= is one =trmm= call, in place. The other routines
+  need =M0= apart from the factors, the generic implementation then
+  computes in a temporary matrix,
 - the Blas matrix products apply when:
+  - =trmm=: =M0= and one factor are full, the other factor is a square
+    triangular (or unit triangular) matrix, the full one without =op=.
+    Only for the form without =beta M3=,
   - =gemm=: all matrices are full, no =op= is =conjugate=,
   - =symm=, =hemm=: =M0=, =M3= and one factor are full, this factor
     without =op=. The =op= of the symmetric (hermitian) factor must
@@ -274,8 +286,8 @@ Notes:
   ignored (taken as 0), as in Blas (=hemv=, =hemm=) and Lapack,
 - the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
   =copy.hpp=, =X_eq_aX.hpp=, =X_eq_neg_X.hpp=, =X0_eq_aX1_X2.hpp=,
-  =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp= and
-  =M_eq_aMM_bM.hpp=.
+  =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp=,
+  =M_eq_aMM.hpp= and =M_eq_aMM_bM.hpp=.
 
 Every other way of writing these expressions reaches the master form,
 for instance:
@@ -290,6 +302,7 @@ for instance:
 | =w = conjugate(2 * M) * v=     | =v0 = alpha op(M) v1=, =alpha = conj(2)= |
 | =w = inverse(L) * w=           | =v0 = alpha op(M)^-1 v1=, =alpha = 1=   |
 | =C = 2 * A * transpose(B) + C= | =M0 = alpha op(M1) op(M2) + beta M3=   |
+| =C = A * B=                    | =M0 = alpha op(M1) op(M2)=, =alpha = 1= |
 
 The scalar functions are dispatched the same way (Static, then Blas,
 then Generic):

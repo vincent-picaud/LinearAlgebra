@@ -151,11 +151,11 @@ namespace LinearAlgebra::Blas
   // - [X] : _GER  (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
   // - [X] : _GERU (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
   // - [X] : _GERC (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
-  // - [ ] : _HER  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) C, Z
+  // - [X] : _HER  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) C, Z
   // - [ ] : _HPR  ( UPLO,                 N, ALPHA, X, INCX,          AP )     C, Z
   // - [ ] : _HER2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
   // - [ ] : _HPR2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, AP )     C, Z
-  // - [ ] : _SYR  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) S, D
+  // - [X] : _SYR  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) S, D
   // - [ ] : _SPR  ( UPLO,                 N, ALPHA, X, INCX,          AP )     S, D
   // - [ ] : _SYR2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
   // - [ ] : _SPR2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, AP )     S, D
@@ -310,6 +310,55 @@ namespace LinearAlgebra::Blas
       call([](const auto&... args) { geru(args...); });
     else
       call([](const auto&... args) { gerc(args...); });
+  }
+
+  //==== syr, her ====
+  //
+  // A = alpha x x^t + A (syr, A: real symmetric) or
+  // A = alpha x x^h + A (her, A: complex hermitian, alpha real)
+  //
+  template <typename X_IMPL, typename A_IMPL>
+    requires Is_Symmetric_Matrix_v<A_IMPL> and Support_CBlas_UpLo_v<A_IMPL> and
+             Blas_Same_Element_Type<X_IMPL, A_IMPL> and Blas_Real_Scalar<A_IMPL> and
+             Blas_Writable<A_IMPL>
+  void
+  syr(const Element_Type_t<A_IMPL>& alpha,
+      const Dense_Vector_Crtp<X_IMPL>& x,
+      Dense_Matrix_Crtp<A_IMPL>& A)
+  {
+    assert(A.I_size() == x.size() and A.J_size() == x.size());
+    assert(are_not_aliased_p(A, x));
+
+    syr(CblasColMajor,
+        To_CBlas_UpLo_v<A_IMPL>,
+        A.I_size(),
+        alpha,
+        x.data(),
+        x.increment(),
+        A.data(),
+        A.leading_dimension());
+  }
+
+  template <typename X_IMPL, typename A_IMPL>
+    requires Is_Hermitian_Matrix_v<A_IMPL> and Support_CBlas_UpLo_v<A_IMPL> and
+             Blas_Same_Element_Type<X_IMPL, A_IMPL> and Blas_Scalar<A_IMPL> and
+             (not Blas_Real_Scalar<A_IMPL>)and Blas_Writable<A_IMPL>
+  void
+  her(const typename Element_Type_t<A_IMPL>::value_type alpha,
+      const Dense_Vector_Crtp<X_IMPL>& x,
+      Dense_Matrix_Crtp<A_IMPL>& A)
+  {
+    assert(A.I_size() == x.size() and A.J_size() == x.size());
+    assert(are_not_aliased_p(A, x));
+
+    her(CblasColMajor,
+        To_CBlas_UpLo_v<A_IMPL>,
+        A.I_size(),
+        alpha,
+        x.data(),
+        x.increment(),
+        A.data(),
+        A.leading_dimension());
   }
 
   //==== gemv ====

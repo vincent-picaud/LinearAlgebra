@@ -165,8 +165,75 @@ TEST(M_eq_avv_bM, views_of_the_updated_matrix)
   check_views<std::complex<double>>();
 }
 
-// No Blas routine: int elements, symmetric and hermitian
-// destinations, static size
+namespace
+{
+  // Stored (lower) triangle of M == f
+  template <typename IMPL, typename F>
+  void
+  expect_lower(const Dense_Matrix_Crtp<IMPL>& M, const F& f, const char* name)
+  {
+    for (std::size_t j = 0; j < M.J_size(); ++j)
+      for (std::size_t i = j; i < M.I_size(); ++i)
+        EXPECT_EQ(M(i, j), f(i, j)) << name << " (" << i << ", " << j << ")";
+  }
+
+  // syr (real symmetric M0) and her (complex hermitian M0)
+  template <typename MATRIX>
+  void
+  check_syr_her()
+  {
+    using T = Element_Type_t<MATRIX>;
+
+    const auto x = make_vector<T>(n, 1);
+    const auto y = make_vector<T>(n, -2);
+    MATRIX M0(n, n), M(n, n);
+    for (std::size_t i = 0; i < n; ++i)
+      for (std::size_t j = 0; j <= i; ++j) M0(i, j) = value<T>(int(i + j), i == j ? 0 : 1);
+
+    auto xxh = [&](std::size_t i, std::size_t j) { return x[i] * conjugate_of(x[j]); };
+
+    M = T(2) * x * transConj(x) + M0;
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Blas_or_Generic);
+    expect_lower(M, [&](auto i, auto j) { return T(2) * xxh(i, j) + M0(i, j); }, "a x x^h + M0");
+
+    M = x * transConj(x) + T(3) * M0;
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Blas_or_Generic);
+    expect_lower(M, [&](auto i, auto j) { return xxh(i, j) + T(3) * M0(i, j); }, "x x^h + b M0");
+
+    M = x * transConj(x);
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Blas_or_Generic);
+    expect_lower(M, xxh, "x x^h");
+
+    // two different vectors: not a syr/her operation
+    M = x * transConj(y) + M0;
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
+
+    // a column of the updated matrix
+    M           = M0;
+    auto column = create_vector_view_matrix_column(M, 0);
+    Vector<T> c(n);
+    for (std::size_t i = 0; i < n; ++i) c[i] = column[i];
+    M = M - column * transConj(column);
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Blas_or_Generic);
+    expect_lower(
+        M, [&](auto i, auto j) { return M0(i, j) - c[i] * conjugate_of(c[j]); }, "column");
+  }
+}  // namespace
+
+TEST(M_eq_avv_bM, syr)
+{
+  check_syr_her<Symmetric_Matrix<float>>();
+  check_syr_her<Symmetric_Matrix<double>>();
+}
+
+TEST(M_eq_avv_bM, her)
+{
+  check_syr_her<Hermitian_Matrix<std::complex<float>>>();
+  check_syr_her<Hermitian_Matrix<std::complex<double>>>();
+}
+
+// No Blas routine: int elements, complex symmetric destination, static
+// size
 TEST(M_eq_avv_bM, generic_and_static)
 {
   const auto x = make_vector<int>(n, 1);
@@ -184,16 +251,9 @@ TEST(M_eq_avv_bM, generic_and_static)
   S = C(1);
   S = z * transpose(z) + S;
   DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
-  Hermitian_Matrix<C> H(n, n);
-  H = C(1);
-  H = z * transConj(z) + H;
-  DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
   for (std::size_t j = 0; j < n; ++j)
     for (std::size_t i = j; i < n; ++i)  // lower triangle
-    {
       EXPECT_EQ(S(i, j), z[i] * z[j] + C(1)) << "symmetric (" << i << ", " << j << ")";
-      EXPECT_EQ(H(i, j), z[i] * std::conj(z[j]) + C(1)) << "hermitian (" << i << ", " << j << ")";
-    }
 
   Tiny_Vector<double, 2> tx, ty;
   Tiny_Matrix<double, 2, 2> tM;

@@ -230,11 +230,11 @@ namespace LinearAlgebra::Blas
   // - [X] : _GER  (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
   // - [X] : _GERU (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
   // - [X] : _GERC (                    M, N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
-  // - [ ] : _HER  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) C, Z
+  // - [X] : _HER  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) C, Z
   // - [ ] : _HPR  ( UPLO,                 N, ALPHA, X, INCX,          AP )     C, Z
   // - [ ] : _HER2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, A, LDA ) C, Z
   // - [ ] : _HPR2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, AP )     C, Z
-  // - [ ] : _SYR  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) S, D
+  // - [X] : _SYR  ( UPLO,                 N, ALPHA, X, INCX,          A, LDA ) S, D
   // - [ ] : _SPR  ( UPLO,                 N, ALPHA, X, INCX,          AP )     S, D
   // - [ ] : _SYR2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, A, LDA ) S, D
   // - [ ] : _SPR2 ( UPLO,                 N, ALPHA, X, INCX, Y, INCY, AP )     S, D
@@ -1195,5 +1195,65 @@ namespace LinearAlgebra::Blas
     BLAS_DEBUG_LOG;
 
     cblas_zgerc(order, m, n, &alpha, x, incx, y, incy, a, lda);
+  }
+
+  // Xsyr: A=α.x.x^t+A, Xher: A=α.x.x^h+A (α real), one triangle of A
+  //================
+  //
+  inline void
+  syr(const enum CBLAS_ORDER order,
+      const enum CBLAS_UPLO uplo,
+      const std::size_t n,
+      const float alpha,
+      const float *x,
+      const std::size_t incx,
+      float *a,
+      const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_ssyr(order, uplo, n, alpha, x, incx, a, lda);
+  }
+  inline void
+  syr(const enum CBLAS_ORDER order,
+      const enum CBLAS_UPLO uplo,
+      const std::size_t n,
+      const double alpha,
+      const double *x,
+      const std::size_t incx,
+      double *a,
+      const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_dsyr(order, uplo, n, alpha, x, incx, a, lda);
+  }
+  inline void
+  her(const enum CBLAS_ORDER order,
+      const enum CBLAS_UPLO uplo,
+      const std::size_t n,
+      const float alpha,
+      const std::complex<float> *x,
+      const std::size_t incx,
+      std::complex<float> *a,
+      const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_cher(order, uplo, n, alpha, x, incx, a, lda);
+  }
+  inline void
+  her(const enum CBLAS_ORDER order,
+      const enum CBLAS_UPLO uplo,
+      const std::size_t n,
+      const double alpha,
+      const std::complex<double> *x,
+      const std::size_t incx,
+      std::complex<double> *a,
+      const std::size_t lda)
+  {
+    BLAS_DEBUG_LOG;
+
+    cblas_zher(order, uplo, n, alpha, x, incx, a, lda);
   }
 }  // namespace LinearAlgebra::Blas

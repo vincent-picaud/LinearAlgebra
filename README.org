@@ -196,7 +196,9 @@ call site and combination of types) when:
   square, or =trmm= because the destination overlaps a factor,
 - a Blas matrix product is not used because the destination is also a
   factor,
-- =trsm= is not used because the destination overlaps an operand.
+- =trsm= is not used because the destination overlaps an operand,
+- =syr= or =her= is not used because =v1= and =v2= are different
+  objects, or a scalar is not real.
 
 * Pros and cons
   :PROPERTIES:
@@ -267,7 +269,7 @@ structure and every =op=.
 | =M0 = alpha op(M1)^-1 op(M2)=        | as Generic        | =trsm=, also for =M0 = alpha op(M2) op(M1)^-1=                                                             | ✓ (=M1= square triangular, =M0= full)       |
 | =M0 = alpha op(M1) op(M2)=           | as Generic        | =trmm= (one square triangular factor), =gemm=, =symm=, =hemm=, =syrk=, =herk= (see below)                  | ✓ (=M0= full, symmetric or hermitian)       |
 | =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full), =symm=, =hemm= (one symmetric or hermitian factor), =syrk=, =herk= (see below)          | ✓ (=M0=, =M3= full, symmetric or hermitian) |
-| =M0 = alpha v1 op(v2) + beta M3=     | as Generic        | =ger=, =geru=, =gerc= (=M0=, =M3= full)                                                                    | ✓, and without =beta M3=                    |
+| =M0 = alpha v1 op(v2) + beta M3=     | as Generic        | =ger=, =geru=, =gerc= (full), =syr=, =her=                                                                 | ✓, and without =beta M3=                    |
 
 Notes:
 - the Blas column only applies to =float=, =double=,
@@ -289,7 +291,9 @@ Notes:
   =M0= can be =M2= (=B = inverse(L) * B=, in place),
 - in =M0 = alpha v1 op(v2) + beta M3=, =op= is =transpose= or
   =transConj=. =v1= and =v2= can be a column and a row of =M0=: they
-  are then copied first,
+  are then copied first. =syr= (=M0= real symmetric) and =her= (=M0=
+  complex hermitian, real =alpha= and =beta=) apply when =v1= and =v2=
+  are the same object,
 - the Blas matrix products apply when:
   - =trmm=: =M0= and one factor are full, the other factor is a square
     triangular (or unit triangular) matrix, the full one without =op=.

@@ -83,6 +83,14 @@ TEST(perf_warning, fallbacks)
   expect_warning([&] { full_view = inverse(K_lower) * full_view; },
                  "trsm not used, the destination overlaps");
 
+  Symmetric_Matrix<double> Q(3, 3);
+  Vector<double> r(3), t(3);
+  Q = 1;
+  r = 1;
+  t = 1;
+  EXPECT_EQ(warnings_of([&] { Q = r * transpose(r) + Q; }), "");
+  expect_warning([&] { Q = r * transpose(t) + Q; }, "syr/her not used, v1 and v2");
+
   Vector<double> x(4);
   x = 1;
   expect_warning([&] { x = 2. * x + x; }, "axpy not used");

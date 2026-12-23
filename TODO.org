@@ -2,14 +2,6 @@
 
 * Extend the generic implementations
 
-** TODO M0 = alpha op1(M1) op2(M2) + beta M3: structured M1, M2
-
-=M1= and =M2= must be full matrices (see
-[[file:src/LinearAlgebra/expr/M_eq_aMM_bM/generic.hpp][expr/M_eq_aMM_bM/generic.hpp]]). Accept symmetric, hermitian and
-triangular matrices, as the generic matrix-vector product already
-does ([[file:src/LinearAlgebra/expr/v_eq_aMv/generic.hpp][expr/v_eq_aMv/generic.hpp]]: the matrix seen as the sum of its
-stored elements).
-
 ** TODO M0 = alpha op1(M1) op2(M2) + beta M3: hermitian M0
 
 =M0= and =M3= must be full or symmetric. Accept hermitian matrices,

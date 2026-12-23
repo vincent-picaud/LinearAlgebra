@@ -17,9 +17,61 @@
 #include "LinearAlgebra/utils/sfinae_vmt_helpers.hpp"
 
 #include <cassert>
+#include <complex>
 
 namespace LinearAlgebra
 {
+  namespace Detail
+  {
+    // The element (i, j) of the mathematical matrix M, read from its
+    // stored elements. An element that is not stored is:
+    //
+    // - symmetric M: M(j, i)
+    // - hermitian M: conj(M(j, i))
+    // - unit triangular M: 1 on the diagonal, 0 elsewhere
+    // - any other M: 0
+    //
+    // For a hermitian M, the imaginary part of the stored diagonal is
+    // ignored (taken as 0), the Blas (hemm) and Lapack convention.
+    //
+    template <typename T, typename M_IMPL>
+    T
+    mathematical_element(const Dense_Matrix_Crtp<M_IMPL>& M,
+                         const std::size_t i,
+                         const std::size_t j)
+    {
+      if constexpr (Is_Full_Matrix_v<M_IMPL>)
+      {
+        return T(M(i, j));
+      }
+      else
+      {
+        const bool stored = (Is_Lower_Matrix_Storage_v<M_IMPL> and i >= j) or
+                            (Is_Lower_Strict_Matrix_Storage_v<M_IMPL> and i > j) or
+                            (Is_Upper_Matrix_Storage_v<M_IMPL> and i <= j) or
+                            (Is_Upper_Strict_Matrix_Storage_v<M_IMPL> and i < j);
+        if (stored)
+        {
+          if constexpr (Is_Hermitian_Matrix_v<M_IMPL>)
+          {
+            using std::real;
+            if (i == j) return T(real(M(i, i)));
+          }
+          return T(M(i, j));
+        }
+
+        if constexpr (Is_Symmetric_Matrix_v<M_IMPL>)
+          return T(M(j, i));
+        else if constexpr (Is_Hermitian_Matrix_v<M_IMPL>)
+          return T(transform_scalar(_conjugate_, M(j, i)));
+        else if constexpr (Is_Unit_Triangular_Matrix_v<M_IMPL>)
+          return i == j ? T(1) : T(0);
+        else
+          return T(0);
+      }
+    }
+  }  // namespace Detail
+
   //================================================================
   //  Implementation: Generic
   //================================================================
@@ -27,7 +79,7 @@ namespace LinearAlgebra
   // M0 = alpha op1(M1) op2(M2) + beta M3
   //
   // where:
-  // - M1, M2: full matrices
+  // - M1, M2: matrices of any structure
   // - M0, M3: full matrices, or symmetric matrices with the same
   //   storage. For a symmetric M0, only its stored triangle is
   //   computed: op1(M1) op2(M2) must be symmetric.
@@ -57,8 +109,7 @@ namespace LinearAlgebra
          const _product_t_,
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<M3_IMPL>& M3)
-    requires(Is_Full_Matrix_v<M1_IMPL> and Is_Full_Matrix_v<M2_IMPL> and
-             ((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
+    requires(((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
               (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>)) and
              requires { assign(M0.impl(), M3.impl()); })
   {
@@ -79,9 +130,17 @@ namespace LinearAlgebra
 
     // op1(M1)_ik and op2(M2)_kj
     auto op1_M1 = [&](const std::size_t i, const std::size_t k) -> T
-    { return transform_scalar(op1, T(transpose1 ? M1(k, i) : M1(i, k))); };
+    {
+      return transform_scalar(op1,
+                              transpose1 ? Detail::mathematical_element<T>(M1, k, i)
+                                         : Detail::mathematical_element<T>(M1, i, k));
+    };
     auto op2_M2 = [&](const std::size_t k, const std::size_t j) -> T
-    { return transform_scalar(op2, T(transpose2 ? M2(j, k) : M2(k, j))); };
+    {
+      return transform_scalar(op2,
+                              transpose2 ? Detail::mathematical_element<T>(M2, j, k)
+                                         : Detail::mathematical_element<T>(M2, k, j));
+    };
 
     const std::size_t K = transpose1 ? M1.I_size() : M1.J_size();
 
@@ -135,7 +194,6 @@ namespace LinearAlgebra
          const Scalar_Crtp<BETA_IMPL>& beta,
          const Dense_Matrix_Crtp<M3_IMPL>& M3)
     requires(Any_Has_Static_Dimension_v<M0_IMPL, M1_IMPL, M2_IMPL, M3_IMPL> and
-             Is_Full_Matrix_v<M1_IMPL> and Is_Full_Matrix_v<M2_IMPL> and
              ((Is_Full_Matrix_v<M0_IMPL> and Is_Full_Matrix_v<M3_IMPL>) or
               (Is_Symmetric_Matrix_v<M0_IMPL> and Is_Symmetric_Matrix_v<M3_IMPL>)) and
              requires { assign(M0.impl(), M3.impl()); })

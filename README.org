@@ -233,7 +233,7 @@ structure and every =op=.
 | =v0 = alpha op(M) v1=                | ✓                 | =gemv= (full), =symv= (symmetric), =trmv= (triangular, unit triangular)                 | ✓       |
 | =v0 = alpha op(M) v1 + beta v2=      | ✓                 | =gemv= (full), =symv= (symmetric)                                                       | ✓       |
 | =v0 = alpha op(M)^-1 v1=             | as Generic        | =trsv= (triangular, unit triangular)                                                    | ✓ (triangular, unit triangular) |
-| =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full, =op= without =conjugate=), =syrk= (=M0= symmetric, =M2= = =M1=, one =op= is =transpose=) | ✓ (=M1=, =M2= full; =M0=, =M3= full or symmetric) |
+| =M0 = alpha op(M1) op(M2) + beta M3= | as Generic        | =gemm= (all full, =op= without =conjugate=), =syrk= (=M0= symmetric, =M2= = =M1=, one =op= is =transpose=) | ✓ (=M0=, =M3= full or symmetric)          |
 
 Notes:
 - the Blas column only applies to =float=, =double=,
@@ -245,7 +245,7 @@ Notes:
 - for a symmetric =M0=, the generic matrix product only computes the
   stored triangle: =op(M1) op(M2)= must be symmetric,
 - for a hermitian =M=, the imaginary part of the stored diagonal is
-  ignored (taken as 0), as in Blas (=hemv=) and Lapack,
+  ignored (taken as 0), as in Blas (=hemv=, =hemm=) and Lapack,
 - the headers are in [[file:src/LinearAlgebra/expr/][src/LinearAlgebra/expr/]]: =X_eq_alpha_*.hpp=,
   =copy.hpp=, =X_eq_aX.hpp=, =X_eq_neg_X.hpp=, =X0_eq_aX1_X2.hpp=,
   =v_eq_aMv.hpp=, =v_eq_aMv_bv.hpp=, =v_eq_a_inv_Mv.hpp= and

@@ -30,9 +30,10 @@ non generic code (functions compiled in a =.cpp= file...).
 
 - The table of contents of the README is maintained by hand: a new
   heading needs an org-id and a line in the table.
-- The build without Blas is only checked by hand:
+- The continuous integration
+  ([[file:.github/workflows/ci.yml][.github/workflows/ci.yml]]) builds and tests with Meson and CMake,
+  with and without Blas. To check the build without Blas by hand:
   #+begin_src sh :eval never
   meson setup build-noblas -Dblas=disabled
   meson test -C build-noblas
   #+end_src
-  There is no continuous integration that would run it.

@@ -1,0 +1,69 @@
+# Builds and tests LinearAlgebra with Meson and CMake, with and
+# without Blas/Lapacke
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.compiler.cxx }}, ${{ matrix.tool }}, blas ${{ matrix.blas }}
+    runs-on: ${{ matrix.compiler.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { os: ubuntu-24.04, cxx: g++-13 }
+          - { os: ubuntu-24.04, cxx: clang++-18 }
+          - { os: ubuntu-26.04, cxx: g++-15 }
+        tool: [meson, cmake]
+        blas: [enabled, disabled]
+    env:
+      CXX: ${{ matrix.compiler.cxx }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build
+          if [ "${{ matrix.blas }}" = enabled ]; then
+            sudo apt-get install -y libopenblas-dev liblapacke-dev
+          fi
+
+      - name: Configure with Meson
+        if: matrix.tool == 'meson'
+        run: meson setup build -Dblas=${{ matrix.blas }} -Dlapack=${{ matrix.blas }}
+
+      - name: Configure with CMake
+        if: matrix.tool == 'cmake'
+        run: |
+          use=${{ matrix.blas == 'enabled' && 'ON' || 'OFF' }}
+          cmake -S . -B build -G Ninja -DLINEARALGEBRA_USE_BLAS=$use -DLINEARALGEBRA_USE_LAPACK=$use
+
+      # CMake silently builds without a library that it does not find
+      - name: Check that Blas and Lapack are used as requested
+        run: |
+          expected=${{ matrix.blas == 'enabled' }}
+          for lib in BLAS LAPACK; do
+            grep -rqE "HAS_$lib +$expected" build --include="*_config.hpp"
+          done
+
+      - name: Build and test with Meson
+        if: matrix.tool == 'meson'
+        run: |
+          meson compile -C build
+          meson test -C build --print-errorlogs
+
+      - name: Build and test with CMake
+        if: matrix.tool == 'cmake'
+        run: |
+          cmake --build build -j "$(nproc)"
+          ctest --test-dir build -j "$(nproc)" --output-on-failure

@@ -366,6 +366,8 @@ Notes:
 
 The library can be built either with [[https://mesonbuild.com/][Meson]] or with [[https://cmake.org/][CMake]]. Both
 build systems are kept in sync and build the same targets.
+A [[file:.github/workflows/ci.yml][GitHub Actions workflow]] builds and tests both, with and without
+Blas.
 
 ** Dependencies
   :PROPERTIES:

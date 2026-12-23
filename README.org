@@ -805,9 +805,15 @@ M =
                3               3               3               3               3
 #+END_example
 
-A mutable view can only be rebound to data that can be modified. A
-view cannot be rebound to a temporary vector or matrix: these are
-compilation errors.
+A mutable view can only be rebound to data that can be modified, and a
+=const= view cannot be copied into a mutable one. Consequence: an
+object which contains a mutable view cannot be copied from a =const=
+object, for instance a lambda capturing it cannot be stored in a
+=std::function=. To
+only read the data, capture =as_const_view()= instead: a constant
+view can always be copied, even from a =const= object. A view cannot
+be rebound to a temporary vector or matrix: these are compilation
+errors.
 
 ** Creating your own matrix type specialization
    :PROPERTIES:

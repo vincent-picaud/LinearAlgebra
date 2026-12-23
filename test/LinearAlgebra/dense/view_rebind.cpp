@@ -40,6 +40,17 @@ namespace
   static_assert(not Rebindable<CVV, V>);
   static_assert(not Rebindable<CVV, Vector<int>&>);
 
+  // a mutable view cannot be built from a constant one
+  static_assert(std::is_constructible_v<VV, VV&>);
+  static_assert(std::is_constructible_v<VV, VV>);
+  static_assert(not std::is_constructible_v<VV, const VV&>);
+  static_assert(not std::is_constructible_v<VV, const VV>);
+  static_assert(not std::is_constructible_v<VV, CVV&>);
+  static_assert(std::is_constructible_v<CVV, const CVV&>);
+  using MVV = decltype(std::declval<Matrix<double>&>().as_view());
+  static_assert(std::is_constructible_v<MVV, MVV&>);
+  static_assert(not std::is_constructible_v<MVV, const MVV&>);
+
   // static sizes
   using TV3 = decltype(std::declval<Tiny_Vector<double, 3>&>().as_view());
   static_assert(Rebindable<TV3, Tiny_Vector<double, 3>&>);
@@ -101,6 +112,24 @@ TEST(view_rebind, static_size_and_increment)
   view = 2;
   EXPECT_EQ(M(1, 3), 2);
   EXPECT_EQ(M(0, 3), 1);
+}
+
+TEST(view_rebind, moving_a_view_keeps_the_source)
+{
+  Vector<double> a(3);
+  Matrix<double> M(2, 3);
+
+  auto v = a.as_view();
+  auto w = std::move(v);
+  EXPECT_EQ(w.data(), a.data());
+  EXPECT_EQ(v.size(), 3);
+  EXPECT_EQ(v.data(), a.data());
+
+  auto m = M.as_view();
+  auto n = std::move(m);
+  EXPECT_EQ(n.data(), M.data());
+  EXPECT_EQ(m.I_size(), 2);
+  EXPECT_EQ(m.J_size(), 3);
 }
 
 TEST(view_rebind, matrix)

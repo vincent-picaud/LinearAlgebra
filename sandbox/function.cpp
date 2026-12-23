@@ -60,24 +60,27 @@ to_line_search_f_Tn_T_by_reference(const Differentiable_Function_Tn_T<T>& f_Tn_T
   // TODO: here, for performance reason, f_Tn_T is taken by reference
   //       maybe define a new "to_line_search" that perform a copy.
   //
+  // std::function needs a copyable lambda, but a mutable view cannot
+  // be copied from a constant object: the buffers are shared
+  //
   auto wrap = [&f_Tn_T,
-               _X0           = X0.impl(),
-               _direction    = direction.impl(),
-               _buffer_Xn    = std::move(buffer_Xn.impl()),
-               _buffer_gradn = std::move(buffer_gradn.impl())](
+               _X0           = X0.as_const_view(),
+               _direction    = direction.as_const_view(),
+               _buffer_Xn    = std::make_shared<BUFFER_XN_IMPL>(std::move(buffer_Xn.impl())),
+               _buffer_gradn = std::make_shared<BUFFER_GRADN_IMPL>(std::move(buffer_gradn.impl()))](
                   const T& x, T* y, T* dy) mutable -> void {
     if (y or dy)
     {
-      _buffer_Xn = _X0 + x * _direction;
+      *_buffer_Xn = _X0 + x * _direction;
       if (dy)
       {
-        auto view_buffer_gradn = _buffer_gradn.as_generic_view();
-        f_Tn_T(_buffer_Xn.as_generic_const_view(), y, &view_buffer_gradn);
+        auto view_buffer_gradn = _buffer_gradn->as_generic_view();
+        f_Tn_T(_buffer_Xn->as_generic_const_view(), y, &view_buffer_gradn);
         *dy = dot(view_buffer_gradn, _direction);
       }
       else
       {
-        f_Tn_T(_buffer_Xn.as_generic_const_view(), y, nullptr);
+        f_Tn_T(_buffer_Xn->as_generic_const_view(), y, nullptr);
       }
     }
   };

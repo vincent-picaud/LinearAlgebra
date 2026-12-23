@@ -216,7 +216,11 @@ namespace LinearAlgebra
     //////////////////
     //
    public:
-    Default_Vector_View(const Default_Vector_View&) = default;
+    // A constant view (const Default_Vector_View) cannot be copied: the
+    // copy would allow to modify the data
+    Default_Vector_View(Default_Vector_View&) = default;
+    // as a copy: the source is left unchanged
+    Default_Vector_View(Default_Vector_View&& other) : Default_Vector_View(other) {}
     Default_Vector_View() : Default_Vector_View(nullptr) { assert(this->data() == nullptr); }
     Default_Vector_View(T* data) : base_type(storage_scheme_type(), data) {}   // <- "CHANGE HERE"
     Default_Vector_View(T* data, const SIZE_TYPE n, const INCREMENT_TYPE inc)  // <- "CHANGE HERE"

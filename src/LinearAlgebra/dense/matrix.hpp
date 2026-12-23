@@ -377,7 +377,11 @@ namespace LinearAlgebra
     //////////////////
     //
    public:
-    Default_Matrix_View(const Default_Matrix_View&) = default;
+    // A constant view (const Default_Matrix_View) cannot be copied: the
+    // copy would allow to modify the data
+    Default_Matrix_View(Default_Matrix_View&) = default;
+    // as a copy: the source is left unchanged
+    Default_Matrix_View(Default_Matrix_View&& other) : Default_Matrix_View(other) {}
     Default_Matrix_View() : Default_Matrix_View(nullptr) { assert(this->data() == nullptr); }
 
     Default_Matrix_View(T* data) : base_type(storage_scheme_type(), data)

@@ -12,10 +12,6 @@ implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][exp
 Blas subroutines that need a new expression: it has to be added with
 its generic implementation first.
 
-** TODO trsm: M0 = alpha op(M1)^-1 M2
-
-Triangular solve with several right-hand sides, =M1= triangular.
-
 ** TODO ger: rank one update M0 = alpha v1 transpose(v2) + M0
 
 =geru= and =gerc= (conjugated =v2=) for complex elements.

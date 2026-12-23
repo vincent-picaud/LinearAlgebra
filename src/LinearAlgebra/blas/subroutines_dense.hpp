@@ -311,7 +311,7 @@ namespace LinearAlgebra::Blas
   // - [ ] : _SYR2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) S, D, C, Z
   // - [ ] : _HER2K(       UPLO, TRANS,                  N, K, ALPHA, A, LDA, B, LDB, BETA,  C, LDC ) C, Z
   // - [X] : _TRMM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
-  // - [ ] : _TRSM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
+  // - [X] : _TRSM ( SIDE, UPLO, TRANSA,        DIAG, M, N,    ALPHA, A, LDA, B, LDB )                S, D, C, Z
   //
   // #+end_example
 
@@ -501,6 +501,41 @@ namespace LinearAlgebra::Blas
     assert(are_not_aliased_p(A, B));
 
     trmm(CblasColMajor,
+         side,
+         To_CBlas_UpLo_v<A_IMPL>,
+         To_CBlas_Transpose_v<OP>,
+         To_CBlas_Diag_v<A_IMPL>,
+         B.I_size(),
+         B.J_size(),
+         alpha,
+         A.data(),
+         A.leading_dimension(),
+         B.data(),
+         B.leading_dimension());
+  }
+
+  //==== trsm ====
+  //
+  // B = alpha op(A)^-1 B (side = CblasLeft) or B = alpha B op(A)^-1
+  // (side = CblasRight), A: square triangular, B: full
+  //
+  template <Matrix_Unary_Op_Enum OP, typename A_IMPL, typename B_IMPL>
+    requires(Is_Triangular_Matrix_v<A_IMPL> or Is_Unit_Triangular_Matrix_v<A_IMPL>) and
+            Support_CBlas_UpLo_v<A_IMPL> and Support_CBlas_Transpose_v<OP> and
+            Support_CBlas_Diag_v<A_IMPL> and Is_Full_Matrix_v<B_IMPL> and
+            Blas_Same_Element_Type<A_IMPL, B_IMPL> and Blas_Scalar<B_IMPL> and
+            Blas_Writable<B_IMPL>
+  void
+  trsm(const CBLAS_SIDE side,
+       const _matrix_unary_op_t_<OP>,
+       const Dense_Matrix_Crtp<A_IMPL>& A,
+       const Element_Type_t<B_IMPL>& alpha,
+       Dense_Matrix_Crtp<B_IMPL>& B)
+  {
+    assert(A.I_size() == A.J_size());
+    assert(are_not_aliased_p(A, B));
+
+    trsm(CblasColMajor,
          side,
          To_CBlas_UpLo_v<A_IMPL>,
          To_CBlas_Transpose_v<OP>,

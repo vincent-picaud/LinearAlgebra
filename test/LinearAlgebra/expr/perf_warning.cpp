@@ -75,6 +75,14 @@ TEST(perf_warning, fallbacks)
   expect_warning([&] { K = R * D; }, "trmm not used, the triangular matrix is not square");
   expect_warning([&] { K = K * K; }, "the destination is also a factor");
 
+  Lower_Triangular_Matrix<double> M(3, 3);
+  M = 1;
+  EXPECT_EQ(warnings_of([&] { K = inverse(M) * K; }), "");
+  auto full_view = create_matrix_view(K, 0, 3, 0, 3);
+  auto K_lower   = create_matrix_view_lower_triangular(K);
+  expect_warning([&] { full_view = inverse(K_lower) * full_view; },
+                 "trsm not used, the destination overlaps");
+
   Vector<double> x(4);
   x = 1;
   expect_warning([&] { x = 2. * x + x; }, "axpy not used");

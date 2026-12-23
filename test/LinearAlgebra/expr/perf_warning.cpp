@@ -62,6 +62,12 @@ TEST(perf_warning, fallbacks)
   expect_warning([&] { H = 2. * Z * transConj(W) + H; }, "herk not used, M1 and M2");
   expect_warning([&] { H = C(2) * Z * transConj(Z) + H; }, "has a complex type");
 
+  Lower_Triangular_Matrix<double> L(3, 2);
+  L = 1;
+  Vector<double> u(2), v(3);
+  u = 1;
+  expect_warning([&] { v = L * u; }, "trmv not used");
+
   Vector<double> x(4);
   x = 1;
   expect_warning([&] { x = 2. * x + x; }, "axpy not used");

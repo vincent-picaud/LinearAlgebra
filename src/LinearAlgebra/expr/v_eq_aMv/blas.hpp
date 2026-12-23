@@ -6,6 +6,8 @@
 
 #include "LinearAlgebra/dense/memory_chunk_aliasing_p.hpp"
 #include "LinearAlgebra/expr/X_eq_aX.hpp"
+#include "LinearAlgebra/expr/v_eq_aMv/generic.hpp"
+#include "LinearAlgebra/utils/perf_warning.hpp"
 #include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 
 namespace LinearAlgebra
@@ -117,7 +119,21 @@ namespace LinearAlgebra
         requires { Blas::scal(alpha.value(), vector0); } and
         requires { Blas::trmv(op1, matrix1, vector0); })
   {
-    assert(matrix1.I_size() == matrix1.J_size());  // TODO: extend to the rectangular case
+    // trmv only applies to square matrices
+    if (matrix1.I_size() != matrix1.J_size())
+    {
+      LINEARALGEBRA_PERF_WARNING("trmv not used, the triangular matrix is not square");
+
+      assign(Expr_Selector<Expr_Selector_Enum::Generic>{},
+             vector0.impl(),
+             _product_,
+             _product_,
+             alpha.impl(),
+             op1,
+             matrix1.impl(),
+             vector1.impl());
+      return;
+    }
 
     if (not same_mathematical_object_p(vector0, vector1))
     {

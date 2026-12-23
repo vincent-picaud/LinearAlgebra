@@ -14,6 +14,7 @@
 
 #include <complex>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 using namespace LinearAlgebra;
@@ -249,6 +250,58 @@ namespace
   }
 
   // ----------------------------------------------------------------
+  // Rectangular triangular matrices: trmv only applies to square ones
+  //
+  // f is the mathematical I x J matrix
+  template <typename MATRIX, typename F>
+  void
+  check_rectangular_trmv(const std::size_t I, const std::size_t J, const F& f)
+  {
+    using T      = Element_Type_t<MATRIX>;
+    const auto M = make_matrix<MATRIX>(I, J, f);
+    const T a    = value<T>(2, -1);
+
+    const auto x = make_vector<T>(J, 1);
+    Vector<T> y(I);
+    y = a * M * x;
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
+    for (std::size_t i = 0; i < I; ++i)
+    {
+      T sum = 0;
+      for (std::size_t j = 0; j < J; ++j) sum += f(i, j) * x[j];
+      EXPECT_EQ(y[i], a * sum) << I << " x " << J << ", i = " << i;
+    }
+
+    const auto u = make_vector<T>(I, -2);
+    Vector<T> w(J);
+    w = transpose(M) * u;
+    DEBUG_EXPECT_EQ(DEBUG_GET_SELECTED(), Expr_Selector_Enum::Generic);
+    for (std::size_t j = 0; j < J; ++j)
+    {
+      T sum = 0;
+      for (std::size_t i = 0; i < I; ++i) sum += f(i, j) * u[i];
+      EXPECT_EQ(w[j], sum) << I << " x " << J << " transposed, j = " << j;
+    }
+  }
+
+  template <typename T>
+  void
+  check_rectangular_trmv()
+  {
+    auto lower = [](std::size_t i, std::size_t j) { return i >= j ? g<T>(i, j) : T(0); };
+    auto upper = [](std::size_t i, std::size_t j) { return i <= j ? g<T>(i, j) : T(0); };
+    auto unit_lower = [](std::size_t i, std::size_t j)
+    { return i == j ? T(1) : (i > j ? g<T>(i, j) : T(0)); };
+
+    for (const auto& [I, J] : {std::pair<std::size_t, std::size_t>{n, m}, {m, n}})
+    {
+      check_rectangular_trmv<Lower_Triangular_Matrix<T>>(I, J, lower);
+      check_rectangular_trmv<Upper_Triangular_Matrix<T>>(I, J, upper);
+      check_rectangular_trmv<Unit_Lower_Triangular_Matrix<T>>(I, J, unit_lower);
+    }
+  }
+
+  // ----------------------------------------------------------------
   // Symmetric M0: syrk needs the same object A on both sides. With
   // two different objects, B = 2 A here (A B^t is symmetric), the
   // Generic implementation must use both.
@@ -407,6 +460,14 @@ TEST(blas_products, hemm)
   using Cd = std::complex<double>;
   check_symm_hemm<Hermitian_Matrix<Cf>>(hermitian<Cf>, "hemm float");
   check_symm_hemm<Hermitian_Matrix<Cd>>(hermitian<Cd>, "hemm double");
+}
+
+TEST(blas_products, rectangular_trmv)
+{
+  check_rectangular_trmv<float>();
+  check_rectangular_trmv<double>();
+  check_rectangular_trmv<std::complex<float>>();
+  check_rectangular_trmv<std::complex<double>>();
 }
 
 TEST(blas_products, syrk_two_objects)

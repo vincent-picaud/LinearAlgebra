@@ -175,7 +175,8 @@ call site and combination of types) when:
   objects,
 - =herk= is not used because =alpha= or =beta= has a complex type,
   with a zero imaginary part,
-- =axpy= is not used because the destination overlaps an operand.
+- =axpy= is not used because the destination overlaps an operand,
+- =trmv= is not used because the triangular matrix is not square.
 
 * Pros and cons
   :PROPERTIES:
@@ -264,6 +265,8 @@ Notes:
   - =herk=: =M0= hermitian, =M2= = =M1=, one =op= is =transConj=, and
     =alpha=, =beta= have a real /type/ (a complex =alpha= with a zero
     imaginary part uses the generic implementation),
+- =trmv= applies to square matrices, a rectangular triangular matrix
+  uses the generic implementation,
 - =hemv= applies to =identity= and =transConj=: the CBLAS has no
   operation for the =transpose= of a hermitian matrix,
 - =axpy= is not used when =X0= only partially overlaps =X1= or =X2=,

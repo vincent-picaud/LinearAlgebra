@@ -3,6 +3,7 @@
 #include "LinearAlgebra/blas/blas.hpp"
 #include "LinearAlgebra/dense/vector_fill.hpp"
 #include "LinearAlgebra/expr/copy/generic.hpp"
+#include "LinearAlgebra/expr/expr.hpp"
 
 namespace LinearAlgebra
 {

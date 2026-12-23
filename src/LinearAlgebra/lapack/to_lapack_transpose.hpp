@@ -11,6 +11,7 @@
 #endif
 
 #include "LinearAlgebra/expr/expr_tags.hpp"  // for _matrix_unary_op_t_<Matrix_Unary_Op_Enum::XXX>
+#include "LinearAlgebra/lapack/lapack_enum.hpp"
 
 namespace LinearAlgebra
 {

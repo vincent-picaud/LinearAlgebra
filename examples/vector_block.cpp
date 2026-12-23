@@ -11,11 +11,15 @@ main()
 
   std::cout << "================================================================" << std::endl;
 
-  Vector<Vector<int>> V2(3);
-  V2[2] = Vector<int>(3);
-  Vector<int> v(2);
-  v     = 1;
-  V2[1] = v;
+  // Vectors cannot be resized: give each block its size at
+  // construction
+  std::vector<Vector<int>> blocks;
+  blocks.emplace_back(0);
+  blocks.emplace_back(2);
+  blocks.emplace_back(3);
+  blocks[1] = 1;
+  blocks[2] = 0;
+  auto V2   = create_vector(std::move(blocks));
 
   std::cout << V2 << std::endl;
 

@@ -1,8 +1,9 @@
 #pragma once
 
+// Only the declaration of VMT_Crtp is needed (fill() is found at
+// instantiation): including expr.hpp here would create an include
+// cycle through copy.hpp
 #include "LinearAlgebra/dense/vmt_crtp_fwd.hpp"
-#include "LinearAlgebra/expr/expr.hpp"
-#include "LinearAlgebra/utils/same_mathematical_object_p.hpp"
 
 namespace LinearAlgebra
 {

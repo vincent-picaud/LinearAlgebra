@@ -293,6 +293,12 @@ Notes:
   =M1= is a square triangular (or unit triangular) matrix, written
   =inverse(M1)=. =trsm= applies when =M2= is full and without =op=;
   =M0= can be =M2= (=B = inverse(L) * B=, in place),
+- =inverse(M1)= requires a square =M1=. For a pseudo-inverse (a
+  rectangular =M1=, in the least squares sense), use Lapack, for
+  instance =Lapack::gels=: =M1= is a full matrix of full rank, which is
+  overwritten, and the right hand side is a vector or a matrix with
+  =max(m, n)= rows, which receives the solution. A rank deficient =M1= needs other
+  Lapack routines (=gelsd=), not wrapped here,
 - in =M0 = alpha v1 op(v2) + beta M3=, =op= is =transpose= or
   =transConj=. =v1= and =v2= can be a column and a row of =M0=: they
   are then copied first. =syr= (=M0= real symmetric) and =her= (=M0=

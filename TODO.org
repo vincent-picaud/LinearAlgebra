@@ -1,12 +1,5 @@
 #+Title: LinearAlgebra: what remains to be done
 
-* Extend the generic implementations
-
-** TODO v0 = alpha op(M1)^-1 v1: rectangular M1
-
-=M1= must be square (an assertion checks it, as in the Blas
-implementation, see [[file:src/LinearAlgebra/expr/v_eq_a_inv_Mv/generic.hpp][expr/v_eq_a_inv_Mv/generic.hpp]]).
-
 * Notes
 
 - The table of contents of the README is maintained by hand: a new

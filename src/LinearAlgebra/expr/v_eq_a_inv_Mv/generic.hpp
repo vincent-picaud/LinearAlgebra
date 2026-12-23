@@ -56,7 +56,7 @@ namespace LinearAlgebra
          const Dense_Vector_Crtp<V1_IMPL>& v1)
     requires(Is_Triangular_Matrix_v<M1_IMPL> or Is_Unit_Triangular_Matrix_v<M1_IMPL>)
   {
-    assert(M1.I_size() == M1.J_size());  // TODO: extend to the rectangular case
+    assert(M1.I_size() == M1.J_size());  // rectangular: no inverse, see README
 
     if (not same_mathematical_object_p(v0, v1))
     {

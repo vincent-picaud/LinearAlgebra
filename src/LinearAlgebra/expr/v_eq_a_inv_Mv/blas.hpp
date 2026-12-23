@@ -35,7 +35,7 @@ namespace LinearAlgebra
         requires { Blas::scal(alpha.value(), vector0); } and
         requires { Blas::trsv(op1, matrix1, vector0); })
   {
-    assert(matrix1.I_size() == matrix1.J_size());  // TODO: extend to the rectangular case
+    assert(matrix1.I_size() == matrix1.J_size());  // rectangular: no inverse, see README
 
     if (not same_mathematical_object_p(vector0, vector1))
     {
